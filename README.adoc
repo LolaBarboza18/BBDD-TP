@@ -1,0 +1,10 @@
+= Trabajo Práctico: Bases de Datos I UNGS – Primer Semestre 2025
+== INTEGRANTES:
+=== Lola barboza
+=== Julian kidjekouchian
+=== Luciana oviedo
+== PROFESORES
+=== Daniel Bertaccini
+=== Hernán Rondelli
+== INTRODUCCIÓN
+

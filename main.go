@@ -1,0 +1,98 @@
+import (
+    "fmt"
+    "os"
+)
+
+var opciones = []string{
+    "Crear base de datos",
+    "Crear tablas",
+    "Agregar PKs y FKs",
+    "Eliminar PKs y FKs",
+    "Cargar datos",
+    "Crear stored procedures y triggers",
+    "Iniciar pruebas",
+    "Cargar datos en BoltDB",
+    "Salir",
+}
+
+func main() {
+    for {
+        mostrarMenu()
+        var opcion int
+        fmt.Print("opción> ")
+        _, err := fmt.Scanln(&opcion)
+
+        if err != nil {
+            fmt.Println("Entrada inválida. Ingresá un número.")
+            continue
+        }
+
+        switch opcion {
+        case 1:
+            crearBaseDeDatos()
+        case 2:
+            crearTablas()
+        case 3:
+            agregarPKsYFKs()
+        case 4:
+            eliminarPKsYFKs()
+        case 5:
+            cargarDatos()
+        case 6:
+            crearProceduresYTriggers()
+        case 7:
+            iniciarPruebas()
+        case 8:
+            cargarEnBoltDB()
+        case 0:
+            fmt.Println("Saliendo del sistema...")
+            os.Exit(0)
+        default:
+            fmt.Println("Opción no válida.")
+        }
+    }
+}
+
+func mostrarMenu() {
+    fmt.Println("\n### Menú ###")
+    for i, opcion := range opciones {
+        if i == len(opciones)-1 {
+            fmt.Printf("0 %s\n", opcion)
+        } else {
+            fmt.Printf("%d %s\n", i+1, opcion)
+        }
+    }
+}
+
+func crearBaseDeDatos() {
+    create database barboza-kidjekouchian-oviedo-db1;
+    fmt.Println("✔ Base de datos creada")
+}
+
+func crearTablas() {
+    fmt.Println("✔ Tablas creadas")
+}
+
+func agregarPKsYFKs() {
+    fmt.Println("✔ PKs y FKs agregadas")
+}
+
+func eliminarPKsYFKs() {
+    fmt.Println("✔ PKs y FKs eliminadas")
+}
+
+func cargarDatos() {
+    fmt.Println("✔ Datos cargados desde JSON")
+}
+
+func crearProceduresYTriggers() {
+    fmt.Println("✔ Stored Procedures y Triggers creados")
+}
+
+func iniciarPruebas() {
+    fmt.Println("✔ Pruebas iniciadas")
+}
+
+func cargarEnBoltDB() {
+    fmt.Println("✔ Datos cargados en BoltDB")
+}
