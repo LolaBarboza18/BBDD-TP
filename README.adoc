@@ -50,3 +50,19 @@ El sistema será controlado mediante una aplicación de línea de comandos escri
 
 Se emplearán *GitLab* para el control de versiones y la entrega del trabajo, junto con un informe será redactado en formato *AsciiDoc*.
 
+== DESARROLLO
+Este trabajo fue todo un desafío porque muchas de las herramientas eran nuevas para nosotros. Al principio estábamos bastante perdidos y no sabíamos por dónde arrancar, pero con ayuda de los profesores y trabajando en equipo, pudimos ir avanzando paso a paso hasta completar el trabajo.
+Como grupo, empezamos a encarar el proyecto en clase, donde discutimos las tareas principales y nos dividimos el trabajo de forma equitativa. Cada uno fue tomando una parte, pero siempre nos manteníamos en contacto para ayudarnos entre todos.
+
+Todo el desarrollo lo hicimos dentro de una máquina virtual usando _Oracle VirtualBox con Linux_. Esta VM fue el entorno donde trabajamos la mayor parte del tiempo con scripts *SQL* para tareas como crear la base datos, crear sus tablas, sus respectivas claves primarias y foráneas con _PostgreSQL_. 
+
+Para programar la lógica del sistema usamos el lenguaje *Go*. Esta fue la parte "visible" para el usuario, aunque no tuviera una interfaz gráfica. La app en Go corre desde la terminal y nos permite conectarnos a *PostgreSQL* o *BoltDB*, cargar datos, ejecutar queries y hasta correr transacciones y/o triggers. Go fue ideal porque tiene buen soporte para trabajar con bases de datos y JSON, y es rápido y sencillo de compilar y ejecutar.
+
+Los archivos *JSON* fueron fundamentales para levantar los datos iniciales provistos por los profesores (como salas, peliculas, usuarios). Usamos Go para leer esos archivos, convertir la info en estructuras internas y luego insertarlas tanto en PostgreSQL como en BoltDB, según el caso.
+*BoltDB* fue la base de datos _NoSQL_ que usamos a modo de comparación. A diferencia de PostgreSQL, BoltDB guarda los datos en un archivo binario y no requiere un servidor corriendo. Su estructura es más simple, sin relaciones ni transacciones complejas, pero es rápida para operaciones sencillas. Compararla con PostgreSQL nos permitió ver bien las ventajas de cada una según el contexto.
+
+Todo el proyecto fue gestionado con *GitLab*. Usamos el repositorio para llevar el control de versiones, hacer commits frecuentes y siempre en la misma rama `main`. También nos ayudó a documentar el proceso y coordinar las entregas.
+
+== CONCLUSIÓN
+Aprendimos un montón sobre cómo combinar todas estas tecnologías, cómo organizarnos como equipo y cómo llevar adelante un _sistema_ desde cero hasta hacerlo funcionar.
+
