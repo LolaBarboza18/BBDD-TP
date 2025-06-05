@@ -1,6 +1,8 @@
 import (
+    "database/sql"
     "fmt"
-    "os"
+    _ "github.com/lib/pq"
+    "log"
 )
 
 var opciones = []string{
@@ -65,7 +67,6 @@ func mostrarMenu() {
 }
 
 func crearBaseDeDatos() {
-    create database barboza-kidjekouchian-oviedo-db1;
     fmt.Println("✔ Base de datos creada")
 }
 

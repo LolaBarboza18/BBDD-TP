@@ -1,10 +1,52 @@
 = Trabajo Práctico: Bases de Datos I UNGS – Primer Semestre 2025
-== INTEGRANTES:
-=== Lola barboza
-=== Julian kidjekouchian
-=== Luciana oviedo
+:doctype: article
+:toc:
+:toc-title: Contenidos
+:sectnums:
+:author: Lola Barboza, Julian Kidjekouchian, Luciana Oviedo
+:email: grupodb@ejemplo.com
+:revdate: {docdate}
+:icons: font
+:source-highlighter: coderay
+:encoding: utf-8
+
+== INTEGRANTES
+
+- Lola Barboza <lolitabarboza15@gmail.com>
+- Julian Kidjekouchian <juliankidje@hotmaill.com>
+- Luciana Oviedo <lucianaoviedodanielawanuffelen@gmail.com>
+- Fecha de entrega: {docdate}
+
 == PROFESORES
-=== Daniel Bertaccini
-=== Hernán Rondelli
+
+- Daniel Bertaccini <dbertacc@campus.ungs.edu.ar>
+- Hernán Rondelli <lucifer.unix.cabj@gmail.com>
+
 == INTRODUCCIÓN
+
+El trabajo práctico de este semestre tiene como objetivo el diseño y desarrollo de un sistema de gestión para un complejo de salas de cine, denominado *Jardines de Noviembre*. 
+
+El sistema debe permitir:
+- Administrar funciones de cine
+- Realizar reservas y compras de entradas
+- Enviar notificaciones por correo electrónico a los clientes
+
+Para su implementación, se utilizarán conocimientos adquiridos en la materia *Bases de Datos I*, en particular:
+- Modelado relacional
+- Claves primarias y foráneas
+- Transacciones
+- Procedimientos almacenados
+- Triggers
+
+El desarrollo técnico se realizará en una *máquina virtual con sistema operativo Linux*. La base de datos principal será implementada en *PostgreSQL*, respetando estrictamente el modelo de datos provisto. Como parte comparativa, se utilizará *BoltDB* como base de datos NoSQL.
+
+El sistema será controlado mediante una aplicación de línea de comandos escrita en *Go*. Esta aplicación permitirá:
+- Crear la base de datos
+- Definir tablas y restricciones
+- Cargar datos desde archivos JSON
+- Ejecutar stored procedures y triggers
+- Probar transacciones
+- Insertar datos en BoltDB
+
+Se emplearán *GitLab* para el control de versiones y la entrega del trabajo, junto con un informe será redactado en formato *AsciiDoc*.
 
