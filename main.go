@@ -21,6 +21,13 @@ var opciones = []string{
 }
 
 func main() {
+	db, err := conexionABD()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+//  conexion a base de datos con funcion
+
     limpiarPantalla()
 	for {
         mostrarMenu()
@@ -73,6 +80,14 @@ func limpiarPantalla(){
 }
 
 func crearBaseDeDatos() {
+	script, err := leerScript(sql/crear_base.sql)
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script)
+	if err != nil {
+		log.Fatal(err)
+	}
     fmt.Println("✔ Base de datos creada")
 }
 
@@ -120,7 +135,7 @@ func leerScript(db *sql.DB, script string) error {
 	}
 }
 
-func ejecutarScript(script string) error {
+func ejecutarScript(db *sql.DB, script string) error {
 	_, err = db.Exec(script)
 	if err != nil {
 		return fmt.Errorf("error al ejecutar el script SQL: %w", err)
