@@ -58,6 +58,7 @@ func main() {
         case 8:
             cargarEnBoltDB()
         case 0:
+			borrarBase(db)
             fmt.Println("Saliendo del sistema...")
             os.Exit(0)
         default:
@@ -118,6 +119,18 @@ func iniciarPruebas() {
 
 func cargarEnBoltDB() {
     fmt.Println("✔ Datos cargados en BoltDB")
+}
+
+func borrarBase(db *sql.DB){
+	script, err := leerScript("sql/borrar_base.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script)
+    if err != nil {
+        log.Fatal(err)
+    }
+	fmt.Println("✔ Base borrada")
 }
 
 func conexionABD() (*sql.DB, error) {
