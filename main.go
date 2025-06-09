@@ -44,11 +44,11 @@ func main() {
         case 1:
             crearBaseDeDatos(db)
         case 2:
-            crearTablas()
+            crearTablas(db)
         case 3:
-            agregarPKsYFKs()
+            agregarPKsYFKs(db)
         case 4:
-            eliminarPKsYFKs()
+            eliminarPKsYFKs(db)
         case 5:
             cargarDatos()
         case 6:
@@ -58,7 +58,7 @@ func main() {
         case 8:
             cargarEnBoltDB()
         case 0:
-			borrarBase(db)
+	//		borrarBase(db)
             fmt.Println("Saliendo del sistema...")
             os.Exit(0)
         default:
@@ -93,15 +93,39 @@ func crearBaseDeDatos(db *sql.DB) {
     fmt.Println("✔ Base de datos creada")
 }
 
-func crearTablas() {
+func crearTablas(db *sql.DB) {
+	script, err := leerScript("sql/crear_tablas.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script)
+    if err != nil {
+        log.Fatal(err)
+    }
     fmt.Println("✔ Tablas creadas")
 }
 
-func agregarPKsYFKs() {
+func agregarPKsYFKs(db *sql.DB) {
+	script, err := leerScript("sql/crear_claves.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script)
+    if err != nil {
+        log.Fatal(err)
+    }
     fmt.Println("✔ PKs y FKs agregadas")
 }
 
-func eliminarPKsYFKs() {
+func eliminarPKsYFKs(db *sql.DB) {
+	script, err := leerScript("sql/borrar_claves.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script)
+    if err != nil {
+        log.Fatal(err)
+    }
     fmt.Println("✔ PKs y FKs eliminadas")
 }
 
