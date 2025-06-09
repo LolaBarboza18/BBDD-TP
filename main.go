@@ -82,6 +82,7 @@ func limpiarPantalla(){
 }
 
 func crearBaseDeDatos(db *sql.DB) {
+	borrarBase(db)
 	script, err := leerScript("sql/crear_base.sql")
 	if err != nil {
 		log.Fatal(err)
