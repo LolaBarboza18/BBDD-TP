@@ -25,7 +25,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer db.Close()
+//	defer db.Close()
 //  conexion a base de datos con funcion
 
     limpiarPantalla()
@@ -79,7 +79,7 @@ func limpiarPantalla(){
 	fmt.Print("\033[H\033[2J")
 }
 
-func crearBaseDeDatos() {
+func crearBaseDeDatos(db *sql.DB) {
 	script, err := leerScript(sql/crear_base.sql)
 	if err != nil {
 		log.Fatal(err)
@@ -121,18 +121,18 @@ func cargarEnBoltDB() {
 
 func conexionABD() (*sql.DB, error) {
 	db,err := sql.Open("postgres", "user=lucifer host=localhost dbname=postgres sslmode=disable")
-    if err != nil {
-    log.Fatal(err)
-    }
-//        defer db.Close()
+  	if err != nil {
+  		log.Fatal(err)
+  	}
 	return db, nil
 }
 
-func leerScript(db *sql.DB, script string) error {
-	sqlBytes, err := ioutil.ReadFile("")
+func leerScript(script string) error {
+	sqlBytes, err := os.ReadFile(script)
 	if err != nil {
-		return ftm.Errorf("error al leer el archivo SQL: %w", err) 
+		return fmt.Errorf("error al leer el archivo SQL: %w", err) 
 	}
+	return string(sqlBytes), nil
 }
 
 func ejecutarScript(db *sql.DB, script string) error {
@@ -140,6 +140,7 @@ func ejecutarScript(db *sql.DB, script string) error {
 	if err != nil {
 		return fmt.Errorf("error al ejecutar el script SQL: %w", err)
 	}
+	return nil
 }
 
 
