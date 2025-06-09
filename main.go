@@ -56,12 +56,6 @@ func main() {
         default:
             fmt.Println("Opción no válida.")
         }
-		db,err := sql.Open("postgres", "user=lucifer host=localhost dbname=postgres sslmode=disable")
-		if err != nil {
-			log.Fatal(err)
-		}
-		defer db.Close()
-    }
 }
 
 func mostrarMenu() {
@@ -109,3 +103,29 @@ func iniciarPruebas() {
 func cargarEnBoltDB() {
     fmt.Println("✔ Datos cargados en BoltDB")
 }
+
+func conexionABD() (*sql.DB, error) {
+	db,err := sql.Open("postgres", "user=lucifer host=localhost dbname=postgres sslmode=disable")
+    if err != nil {
+    log.Fatal(err)
+    }
+//        defer db.Close()
+	return db, nil
+}
+
+func leerScript(db *sql.DB, script string) error {
+	sqlBytes, err := ioutil.ReadFile("")
+	if err != nil {
+		return ftm.Errorf("error al leer el archivo SQL: %w", err) 
+	}
+}
+
+func ejecutarScript(script string) error {
+	_, err = db.Exec(script)
+	if err != nil {
+		return fmt.Errorf("error al ejecutar el script SQL: %w", err)
+	}
+}
+
+
+
