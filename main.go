@@ -1,8 +1,11 @@
+package main
+
 import (
-    "database/sql"
+ // "database/sql"
     "fmt"
-    _ "github.com/lib/pq"
-    "log"
+  // _ "github.com/lib/pq"
+  //   "log"
+      "os"
 )
 
 var opciones = []string{
@@ -18,7 +21,8 @@ var opciones = []string{
 }
 
 func main() {
-    for {
+    limpiarPantalla()
+	for {
         mostrarMenu()
         var opcion int
         fmt.Print("opción> ")
@@ -28,7 +32,7 @@ func main() {
             fmt.Println("Entrada inválida. Ingresá un número.")
             continue
         }
-
+ 		limpiarPantalla()
         switch opcion {
         case 1:
             crearBaseDeDatos()
@@ -64,6 +68,9 @@ func mostrarMenu() {
             fmt.Printf("%d %s\n", i+1, opcion)
         }
     }
+}
+func limpiarPantalla(){
+	fmt.Print("\033[H\033[2J")
 }
 
 func crearBaseDeDatos() {
