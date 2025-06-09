@@ -1,11 +1,11 @@
 package main
 
 import (
- // "database/sql"
+	"database/sql"
     "fmt"
-  // _ "github.com/lib/pq"
-  //   "log"
-      "os"
+	_ "github.com/lib/pq"
+	"log"
+	"os"
 )
 
 var opciones = []string{
@@ -56,6 +56,11 @@ func main() {
         default:
             fmt.Println("Opción no válida.")
         }
+		db,err := sql.Open("postgres", "user=lucifer host=localhost dbname=postgres sslmode=disable")
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer db.Close()
     }
 }
 
