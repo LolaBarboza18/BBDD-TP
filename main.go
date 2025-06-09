@@ -21,12 +21,12 @@ var opciones = []string{
 }
 
 func main() {
-	_ db, err := conexionABD()
+	db, err := conexionABD()
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer db.Close()
-//  conexion a base de datos con funcion
+//  conexion a base de datos postgres con funcion
 
     limpiarPantalla()
 	for {
@@ -42,7 +42,7 @@ func main() {
  		limpiarPantalla()
         switch opcion {
         case 1:
-            crearBaseDeDatos()
+            crearBaseDeDatos(db)
         case 2:
             crearTablas()
         case 3:
@@ -81,7 +81,7 @@ func limpiarPantalla(){
 }
 
 func crearBaseDeDatos(db *sql.DB) {
-	script, err := leerScript(sql/crear_base.sql)
+	script, err := leerScript("sql/crear_base.sql")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -128,16 +128,24 @@ func conexionABD() (*sql.DB, error) {
 	return db, nil
 }
 
-func leerScript(script string) error {
+func conexionCine() (*sql.DB, error) {
+	db,err := sql.Open("postgres", "user=postgres host=localhost dbname=barboza-kidjekouchian_oviedo_db1 sslmode=disable")
+    if err != nil {
+        log.Fatal(err)
+    }
+    return db, nil
+}
+
+func leerScript(script string) (string, error) {
 	sqlBytes, err := os.ReadFile(script)
 	if err != nil {
-		return fmt.Errorf("error al leer el archivo SQL: %w", err) 
+		return "", fmt.Errorf("error al leer el archivo SQL: %w", err) 
 	}
 	return string(sqlBytes), nil
 }
 
 func ejecutarScript(db *sql.DB, script string) error {
-	_, err = db.Exec(script)
+	_, err := db.Exec(script)
 	if err != nil {
 		return fmt.Errorf("error al ejecutar el script SQL: %w", err)
 	}
