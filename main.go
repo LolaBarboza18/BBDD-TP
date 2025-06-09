@@ -21,11 +21,11 @@ var opciones = []string{
 }
 
 func main() {
-	db, err := conexionABD()
+	_ db, err := conexionABD()
 	if err != nil {
 		log.Fatal(err)
 	}
-//	defer db.Close()
+	defer db.Close()
 //  conexion a base de datos con funcion
 
     limpiarPantalla()
@@ -63,6 +63,7 @@ func main() {
         default:
             fmt.Println("Opción no válida.")
         }
+	}
 }
 
 func mostrarMenu() {
@@ -120,7 +121,7 @@ func cargarEnBoltDB() {
 }
 
 func conexionABD() (*sql.DB, error) {
-	db,err := sql.Open("postgres", "user=lucifer host=localhost dbname=postgres sslmode=disable")
+	db,err := sql.Open("postgres", "user=postgres host=localhost dbname=postgres sslmode=disable")
   	if err != nil {
   		log.Fatal(err)
   	}
