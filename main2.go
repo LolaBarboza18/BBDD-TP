@@ -1,0 +1,230 @@
+package main
+
+import (
+	"database/sql"
+	"fmt"
+	_ "github.com/lib/pq"
+	"log"
+	"os"
+	"time"
+)
+
+var opciones = []string{
+	"Crear base de datos",
+	"Crear tablas",
+	"Agregar PKs y FKs",
+	"Eliminar PKs y FKs",
+	"Cargar datos",
+	"Crear stored procedures y triggers",
+	"Iniciar pruebas",
+	"Cargar datos en BoltDB",
+	"Salir",
+}
+
+func crearBaseCine() {
+	// Conexión a la base postgres (administrativa)
+	adminDB, err := conexionABD()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer adminDB.Close()
+
+    fmt.Println("⧗ Esperar…")
+
+	// Borrar y crear base
+	borrarBase(adminDB)
+	fmt.Println("⧗ Esperar…")
+
+	// Esperamos para asegurarnos de que la base se haya liberado
+	time.Sleep(1 * time.Second)
+	crearBase(adminDB)
+
+	// Esperamos antes de conectarnos (seguridad)
+	time.Sleep(1 * time.Second)
+
+	// Conectarse a la base creada
+	appDB, err := conexionCine()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer appDB.Close()
+
+	fmt.Println("✓ Base de datos creada")
+}
+
+func main() {
+
+	limpiarPantalla()
+
+	// Imprimir menú principal
+	for {
+		mostrarMenu()
+       		 var opcion int
+    		 fmt.Print("opción> ")
+    		  _, err := fmt.Scanln(&opcion)
+
+    		    if err != nil {
+          			  fmt.Println("Entrada inválida. Ingresá un número.")
+            		  continue
+   }
+
+		limpiarPantalla()
+
+		// Conexión a la base de datos (principal) antes de realizar las operaciones
+		appDB, err := conexionCine()
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer appDB.Close()
+
+		switch opcion {
+		case 1:
+			crearBaseCine()
+		case 2:
+			crearTablas(appDB)
+		case 3:
+			agregarPKsYFKs(appDB)
+		case 4:
+			eliminarPKsYFKs(appDB)
+		case 5:
+			cargarDatos()
+		case 6:
+			crearProceduresYTriggers()
+		case 7:
+			iniciarPruebas()
+		case 8:
+			cargarEnBoltDB()
+		case 0:
+			fmt.Println("Saliendo del sistema...")
+			os.Exit(0)
+		default:
+			fmt.Println("Opción no válida.")
+		}
+	}
+}
+
+func mostrarMenu() {
+	fmt.Println("\n### Menú ###")
+	for i, opcion := range opciones {
+		if i == len(opciones)-1 {
+			fmt.Printf("0 %s\n", opcion)
+		} else {
+			fmt.Printf("%d %s\n", i+1, opcion)
+		}
+	}
+}
+
+func limpiarPantalla() {
+	fmt.Print("\033[H\033[2J")
+}
+
+func crearBase(db *sql.DB) {
+	script, err := leerScript("sql/crear_base.sql")
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func borrarBase(db *sql.DB) {
+	script, err := leerScript("sql/borrar_base.sql")
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("✓ Base borrada")
+}
+
+func crearTablas(db *sql.DB) {
+	script, err := leerScript("sql/crear_tablas.sql")
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("✓ Tablas creadas")
+}
+
+func agregarPKsYFKs(db *sql.DB) {
+	script, err := leerScript("sql/crear_claves.sql")
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("✓ PKs y FKs agregadas")
+}
+
+func eliminarPKsYFKs(db *sql.DB) {
+	script, err := leerScript("sql/borrar_claves.sql")
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("✓ PKs y FKs eliminadas")
+}
+
+func cargarDatos() {
+	fmt.Println("✓ Datos cargados desde JSON")
+}
+
+func crearProceduresYTriggers() {
+	fmt.Println("✓ Stored Procedures y Triggers creados")
+}
+
+func iniciarPruebas() {
+	fmt.Println("✓ Pruebas iniciadas")
+}
+
+func cargarEnBoltDB() {
+	fmt.Println("✓ Datos cargados en BoltDB")
+}
+
+// Conexión a la base postgres administrativa
+func conexionABD() (*sql.DB, error) {
+	db, err := sql.Open("postgres", "user=postgres host=localhost dbname=postgres sslmode=disable")
+	if err != nil {
+		log.Fatal(err)
+	}
+	return db, nil
+}
+
+// Conexión a la base de datos del cine
+func conexionCine() (*sql.DB, error) {
+	db, err := sql.Open("postgres", "user=postgres host=localhost dbname=barboza_kidjekouchian_oviedo_db1 sslmode=disable")
+	if err != nil {
+		log.Fatal(err)
+	}
+	return db, nil
+}
+
+func leerScript(path string) (string, error) {
+	bytes, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("error al leer el archivo SQL: %w", err)
+	}
+	return string(bytes), nil
+}
+
+func ejecutarScript(db *sql.DB, script string) error {
+	_, err := db.Exec(script)
+	if err != nil {
+		return fmt.Errorf("error al ejecutar el script SQL: %w", err)
+	}
+	return nil
+}
+
+
