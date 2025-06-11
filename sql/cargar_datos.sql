@@ -1,4 +1,4 @@
--- cargar datos de clientes
+-- cargar datos de clientes, pelicula, sala de cine, y datos de prueba
 INSERT INTO cliente (nombre, apellido, dni, fecha_nacimiento, telefono, email) VALUES 
 ('Ken', 'Thompson', 5153057, '1995-05-05', '15-2889-7948', 'ken@thompson.org'),
 ('Dennis', 'Ritchie', 25610126, '1955-04-11', '115-7811-5045', 'dennis@ritchie.org'),
@@ -20,4 +20,22 @@ INSERT INTO cliente (nombre, apellido, dni, fecha_nacimiento, telefono, email) V
 ('Ana María', 'Picchio', 19020903, '1946-08-06', '15-4819-2117', 'ana.maria@picchio.com.ar'),
 ('Niní', 'Marshall', 10535508, '1951-09-07', '15-9799-6045', 'nini@marshall.com'),
 ('Claudia', 'Lapacó', 30934609, '1961-08-03', '15-2005-4879', 'claudia@lapaco.com.ar');
+
+INSERT INTO pelicula (titulo, duracion, director, origen, formato) VALUES
+('Memento', '01:55', 'Christopher Nolan', 'Estados Unidos', '2d'),
+('Nueve reinas', '01:54', 'Fabian Bielinsky', 'Argentina', '2d'),
+('Harry Potter y el caliz de fuego', '02:37', 'Mike Newell', 'Reino Unido', '3d'),
+('Charly y la fabrica de chocolate', '01:56', 'Tim Burton', 'Estados Unidos', '3d'),
+('El secreto de sus ojos', '02:09', 'Juan Jose Campanella', 'Argentina', '2d'),
+('Relatos salvajes', '01:59', 'Damian Szifron', 'Argentina', '2d'),
+('El codigo Enigma', '01:54', 'Morten Tyldum', 'Reino Unido', '2d'),
+('Avatar', '02:41', 'James Cameron', 'Estados Unidos', '3d'),
+('Mision imposible: sentencia final', '02:49', 'Christopher McQuarrie', 'Estados Unidos', '4d'),
+('Lilo & Stich', '01:48', 'Dean Fleischer-Camp', 'Estados Unidos', '4d'),
+('Roma', '02:15', 'Dalfonso Cuaron', 'Mexico', '2d'),
+('Un asunto de familia', '02:01', 'Hirokazu Koreeda', 'Japon', '2d'),
+('La sociedad de la nieve', '02:24', 'Juan Antonio Bayona', 'España', '2d'),
+('El señor de los anillos: Las dos torres', '02:59', 'Peter Jackson', 'Nueva Zelandia', '3d'),
+('Los increibles', '01:55', 'Brad Bird', 'Estados Unidos', '2d');
+
 
