@@ -38,4 +38,17 @@ INSERT INTO pelicula (titulo, duracion, director, origen, formato) VALUES
 ('El señor de los anillos: Las dos torres', '02:59', 'Peter Jackson', 'Nueva Zelandia', '3d'),
 ('Los increibles', '01:55', 'Brad Bird', 'Estados Unidos', '2d');
 
+INSERT INTO sala_cine (nombre, formato, nro_filas, nro_butacas_por_fila, capacidad_total) VALUES
+('Maria Luisa Bemberg', '2d', 15, 12, 180),
+('Alfred Hitchcock', '2d', 15, 12, 180),
+('Martin Scorsese', '2d', 20, 15, 300),
+('Federico Fellini', '2d', 20, 15, 300),
+('Pino Solanas', '2d', 20, 15, 300),
+('Pedro Almodovar', '2d', 25, 20, 500),
+('Akira Kurosawa', '3d', 15, 12, 180),
+('Eliseo Subiela', '3d', 15, 12, 180),
+('Stanley Kubrick', '3d', 20, 15, 300),
+('Steven Spielberg', '4d', 15, 12, 180);
+
+
 
