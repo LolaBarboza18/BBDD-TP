@@ -4,7 +4,7 @@ CREATE TABLE cliente (
 	apellido TEXT,
 	dni INT,
 	fecha_nacimiento DATE,
-	telefono CHAR(12),
+	telefono CHAR(20),
 	email TEXT -- válido
 );
 CREATE TABLE sala_cine(

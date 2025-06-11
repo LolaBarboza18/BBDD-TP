@@ -50,7 +50,7 @@ func main() {
         case 4:
             eliminarPKsYFKs(db)
         case 5:
-            cargarDatos()
+            cargarDatos(db)
         case 6:
             crearProceduresYTriggers()
         case 7:
@@ -130,7 +130,16 @@ func eliminarPKsYFKs(db *sql.DB) {
     fmt.Println("✔ PKs y FKs eliminadas")
 }
 
-func cargarDatos() {
+func cargarDatos(db *sql.DB) {
+	script, err := leerScript("sql/cargar_datos_cliente.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script)
+    if err != nil {
+        log.Fatal(err)
+    }
+	
     fmt.Println("✔ Datos cargados desde JSON")
 }
 
