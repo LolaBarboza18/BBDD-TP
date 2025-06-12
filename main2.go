@@ -38,6 +38,7 @@ func crearBaseCine() {
 	// Esperamos para asegurarnos de que la base se haya liberado
 	time.Sleep(1 * time.Second)
 	crearBase(adminDB)
+	
 
 	// Esperamos antes de conectarnos (seguridad)
 	time.Sleep(1 * time.Second)
@@ -48,7 +49,9 @@ func crearBaseCine() {
 		log.Fatal(err)
 	}
 	defer appDB.Close()
-
+	limpiarPantalla()
+	
+	fmt.Println("\n✓ Base borrada\n")	
 	fmt.Println("✓ Base de datos creada")
 }
 
@@ -187,7 +190,7 @@ func cargarDatos(db *sql.DB) {
         log.Fatal(err)
     }
 	
-    fmt.Println("✔ Datos cargados desde JSON")
+    fmt.Println("✔ Datos cargados")
 }
 
 func crearProceduresYTriggers() {
