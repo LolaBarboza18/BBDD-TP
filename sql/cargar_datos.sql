@@ -51,4 +51,23 @@ INSERT INTO sala_cine (nombre, formato, nro_filas, nro_butacas_por_fila, capacid
 ('Steven Spielberg', '4d', 15, 12, 180);
 
 
+INSERT INTO datos_de_prueba (
+  operacion, id_sala, f_inicio_funcion, id_pelicula,
+  id_funcion, nro_fila, nro_butaca, id_cliente
+) VALUES
+('nueva funcion', 2, '2025-06-27 15:00', 3, NULL, NULL, NULL, NULL),
+('nueva funcion', 1, '2025-06-27 14:00', 6, NULL, NULL, NULL, NULL),
+('nueva funcion', 9, '2025-06-27 15:00', 3, NULL, NULL, NULL, NULL),
+('reserva butaca', NULL, NULL, NULL, 1, 13, 14, 15),
+('reserva butaca', NULL, NULL, NULL, 1, 10, 5, 15),
+('compra butaca', NULL, NULL, NULL, 3, 1, 1, 10),
+('compra butaca', NULL, NULL, NULL, 1, 10, 6, 15),
+('compra butaca', NULL, NULL, NULL, 1, 10, 5, 8),
+('compra butaca', NULL, NULL, NULL, 1, 10, 5, 15),
+('compra butaca', NULL, NULL, NULL, 2, 19, 10, 1),
+('reserva butaca', NULL, NULL, NULL, 2, 18, 5, 20),
+-- ('anulacion reserva', NULL, NULL, NULL, 2, 18, 5, 20);
+
+
+
 
