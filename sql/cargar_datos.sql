@@ -65,7 +65,7 @@ INSERT INTO datos_de_prueba (
 ('compra butaca', NULL, NULL, NULL, 1, 10, 5, 8),
 ('compra butaca', NULL, NULL, NULL, 1, 10, 5, 15),
 ('compra butaca', NULL, NULL, NULL, 2, 19, 10, 1),
-('reserva butaca', NULL, NULL, NULL, 2, 18, 5, 20),
+('reserva butaca', NULL, NULL, NULL, 2, 18, 5, 20);
 -- ('anulacion reserva', NULL, NULL, NULL, 2, 18, 5, 20);
 
 
