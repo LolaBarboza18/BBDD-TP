@@ -3,6 +3,8 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	bolt "go.etcd.io/bbolt"
+	"encoding/json"
 	_ "github.com/lib/pq"
 	"log"
 	"os"
@@ -35,12 +37,12 @@ func crearBaseCine() {
 	borrarBase(adminDB)
 	fmt.Println("⧗ Esperar…")
 
-	// Esperamos para asegurarnos de que la base se haya liberado
+	// Esperamos a la base se haya liberado
 	time.Sleep(1 * time.Second)
 	crearBase(adminDB)
 	
 
-	// Esperamos antes de conectarnos (seguridad)
+	// Esperamos antes de conectarnos
 	time.Sleep(1 * time.Second)
 
 	// Conectarse a la base creada
@@ -239,4 +241,50 @@ func ejecutarScript(db *sql.DB, script string) error {
 	return nil
 }
 
+//parte boltDB
+
+func ConexionBoltDB(path string) (*bolt.DB, error) {
+    db, err := bolt.Open(path, 0600, nil)
+    if err != nil {
+        return nil, err
+    }
+    return db, nil
+}
+
+//presentaciones
+func ReadUnique(db *bolt.DB, bucketName string, key []byte) ([]byte, error) {
+    var buf []byte
+
+    // abre una transacción de lectura
+    err := db.View(func(tx *bolt.Tx) error {
+        b := tx.Bucket([]byte(bucketName))
+        buf = b.Get(key)
+        return nil
+    })
+
+    return buf, err
+}
+
+func CreateUpdate(db *bolt.DB, bucketName string, key []byte, val []byte) error {
+    // abre transacción de escritura
+    tx, err := db.Begin(true)
+    if err != nil {
+        return err
+    }
+    defer tx.Rollback()
+
+    b, _ := tx.CreateBucketIfNotExists([]byte(bucketName))
+
+    err = b.Put(key, val)
+    if err != nil {
+        return err
+    }
+
+    // cierra transacción
+    if err := tx.Commit(); err != nil {
+        return err
+    }
+
+    return nil
+}
 
