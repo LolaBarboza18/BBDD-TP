@@ -196,7 +196,7 @@ func cargarDatos(db *sql.DB) {
 }
 
 func crearProceduresYTriggers(db *sql.DB) {
-	script, err := leerScript("sp/funcion_de_apertura.sql")
+	script, err := leerScript("sp/apertura_de_funcion.sql")
     if err != nil {
         log.Fatal(err)
     }
@@ -239,7 +239,7 @@ func iniciarPruebas(db *sql.DB) {
 		hora := v_f_inicio.Format("15:04:05")
 
 		var v_id_funcion int
-		err = db.QueryRow(`SELECT funcion_de_apertura($1, $2, $3, $4)`,v_id_sala, fecha, hora, v_id_pelicula).Scan(&v_id_funcion)
+		err = db.QueryRow(`SELECT apertura_de_funcion($1, $2, $3, $4)`,v_id_sala, fecha, hora, v_id_pelicula).Scan(&v_id_funcion)
 		count++
 // LO MISMO, QUERY QUE AGREGUÉ POR CONVENIENCIA, LUEGO LA SACAMOS
 		if err != nil {
