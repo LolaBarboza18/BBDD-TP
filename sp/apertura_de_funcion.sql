@@ -50,8 +50,8 @@ VALUES (
 	f_id_sala,
 	f_fecha_inicio,
 	f_hora_inicio,
-	DATE(f_fechahora_fin),
-	TIME(f_fechahora_fin),
+	(f_fechahora_fin)::date,
+	(f_fechahora_fin)::time,
 	f_id_pelicula,
 	f_capacidad
 )
