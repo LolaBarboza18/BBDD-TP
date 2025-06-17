@@ -94,9 +94,9 @@ func main() {
 		case 5:
 			cargarDatos(appDB)
 		case 6:
-			crearProceduresYTriggers()
+			crearProceduresYTriggers(appDB)
 		case 7:
-			iniciarPruebas()
+			iniciarPruebas(appDB)
 		case 8:
 			cargarEnBoltDB()
 		case 0:
@@ -207,8 +207,57 @@ func crearProceduresYTriggers(db *sql.DB) {
 	fmt.Println("✓ Stored Procedures y Triggers creados")
 }
 
-func iniciarPruebas() {
-	fmt.Println("✓ Pruebas iniciadas")
+func iniciarPruebas(db *sql.DB) {
+	fmt.Println("ejecutando pruebas...")
+
+	query := `
+	SELECT id_orden, id_sala, f_inicio_funcion, id_pelicula FROM datos_de_prueba
+	WHERE operacion = 'nueva funcion' ORDER BY id_orden;
+	`
+// QUERY TEMPORAL, DESPUES HAY QUE SACAR LO QUE SEA QUERY SQL
+
+	rows, err := db.Query(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rows.Close()
+
+	var count, exitos, errores int
+
+	for rows.Next() {
+		var v_id_orden, v_id_sala, v_id_pelicula int
+		var v_f_inicio time.Time
+
+		err := rows.Scan(&v_id_orden, v_id_sala, v_id_pelicula, v_f_inicio)
+		if err != nil {
+			log.Fatal(err)
+			errores++
+			continue
+		}
+
+		fecha := v_f_inicio.Format("2006-01-02")
+		hora := v_f_inicio.Format("15:04:05")
+
+		var v_id_funcion int
+		err = db.QueryRow(`SELECT funcion_de_apertura($1, $2, $3, $4)`,v_id_sala, fecha, hora, v_id_pelicula).Scan(&v_id_funcion)
+		count++
+// LO MISMO, QUERY QUE AGREGUÉ POR CONVENIENCIA, LUEGO LA SACAMOS
+		if err != nil {
+			log.Fatal(err)
+			errores++
+			continue
+		}
+
+		if v_id_funcion == -1 {
+			fmt.Printf("la función NO pudo abrirse, validación fallida")
+			errores++
+		} else {
+			fmt.Printf("funcion abierta con ID: ", v_id_funcion)
+			exitos++
+		}
+	}
+	fmt.Printf("Resultado final: %d intentos, %d exitosos, %d con error\n", count, exitos, errores) 
+	fmt.Println("✓ Pruebas ejecutadas")
 }
 
 func cargarEnBoltDB() {
