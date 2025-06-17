@@ -18,12 +18,22 @@ BEGIN
 		raise exception 'no se permite abrir una nueva función con retroactividad.';
 	end if;
 
+	if exists(select 1 from funcion where id_sala = f_id_sala and
+		f_fecha < fecha_fin and
+		fecha_inicio < f_fecha + (f_duracion) -- falta completar aca
+		) then 
+		raise exception 'no se permite solapar funciones en una sala.';
+	end if;
+
 	select duracion, formato into f_duracion, f_formato_peli
 	from pelicula where id_pelicula = f_id_pelicula;
 
 	select formato, capacidad into f_formato_sala, f_capacidad
 	from sala_cine where id_sala = f_id_sala;
 
---	if formato_sala != formato_peli ..  
+	if f_formato_sala != f_formato_peli then
+		raise exception 'sala no habilitada para el formato de la pelicula';
+	end if;
+
 END
 $$ LANGUAGE plpgsql;
