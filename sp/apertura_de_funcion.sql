@@ -61,6 +61,7 @@ RETURN f_id_funcion;
 
 EXCEPTION
 		when others then
+			raise notice '%', SQLERRM;
 			RETURN -1;
 END;
 $$ LANGUAGE plpgsql;

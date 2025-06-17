@@ -195,7 +195,15 @@ func cargarDatos(db *sql.DB) {
     fmt.Println("✔ Datos cargados")
 }
 
-func crearProceduresYTriggers() {
+func crearProceduresYTriggers(db *sql.DB) {
+	script, err := leerScript("sp/funcion_de_apertura.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script)
+    if err != nil {
+        log.Fatal(err)
+    }
 	fmt.Println("✓ Stored Procedures y Triggers creados")
 }
 
