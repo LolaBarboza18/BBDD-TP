@@ -2,11 +2,11 @@
 ALTER TABLE funcion DROP CONSTRAINT fk_funcion_pelicula;
 ALTER TABLE funcion DROP CONSTRAINT fk_funcion_sala;
 ALTER TABLE butaca_por_funcion DROP CONSTRAINT fk_butaca_por_funcion_cliente;
-ALTER TABLE error DROP CONSTRAINT fk_error_sala;
-ALTER TABLE error DROP CONSTRAINT fk_error_pelicula;
-ALTER TABLE error DROP CONSTRAINT fk_error_funcion;
-ALTER TABLE error DROP CONSTRAINT fk_error_cliente;
-ALTER TABLE error DROP CONSTRAINT fk_error_butaca;
+--ALTER TABLE error DROP CONSTRAINT fk_error_sala;
+--ALTER TABLE error DROP CONSTRAINT fk_error_pelicula;
+--ALTER TABLE error DROP CONSTRAINT fk_error_funcion;
+--ALTER TABLE error DROP CONSTRAINT fk_error_cliente;
+--ALTER TABLE error DROP CONSTRAINT fk_error_butaca;
 
 -- ALTER TABLE datos_de_prueba DROP CONSTRAINT fk_datos_de_prueba_sala;
 -- ALTER TABLE datos_de_prueba DROP CONSTRAINT fk_datos_de_prueba_pelicula;

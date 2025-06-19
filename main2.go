@@ -196,7 +196,17 @@ func cargarDatos(db *sql.DB) {
 }
 
 func crearProceduresYTriggers(db *sql.DB) {
-	script, err := leerScript("sp/apertura_de_funcion.sql")
+	//script, err := leerScript("sp/apertura_de_funcion.sql")
+    //if err != nil {
+    //    log.Fatal(err)
+    //}
+    //err = ejecutarScript(db, script)
+    //if err != nil {
+    //    log.Fatal(err)
+    //}
+    
+    
+    script, err := leerScript("sp/reserva_de_butaca.sql")
     if err != nil {
         log.Fatal(err)
     }
@@ -209,21 +219,35 @@ func crearProceduresYTriggers(db *sql.DB) {
 
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("ejecutando pruebas...")
-
-//	rows, err := db.Query(query)
-//	if err != nil {
-//		log.Fatal(err)
-//	}
-//	defer rows.Close()
-
-	if _id_funcion == -1 {
-		fmt.Printf("la función NO pudo abrirse, validación fallida")
-	} else {
-		fmt.Printf("funcion abierta con ID: ", v_id_funcion)
-		
-	} 
+	var resultado bool
+	db.QueryRow("SELECT reservar_butaca($1::int, $2::int, $3::int, $4::int)",
+		18, 1, 1, 10).Scan(&resultado)
+	
 	fmt.Println("✓ Pruebas ejecutadas")
 }
+
+
+//func iniciarPruebas(db *sql.DB) {
+	//fmt.Println("→ Ejecutando pruebas...")
+
+	//var resultado bool
+	//err := db.QueryRow("SELECT reservar_butaca($1::int, $2::int, $3::int, $4::int)",
+		//1, 13, 14, 15).Scan(&resultado)
+
+	//if err != nil {
+		//fmt.Println("✗ Error al ejecutar la función:", err)
+		//return
+	//}
+
+	//if resultado == false {
+		//fmt.Println("✗ La función NO pudo abrirse, validación fallida.")
+	//} else {
+		//fmt.Println("✓ Función abierta con ID:", resultado)
+	//}
+
+	//fmt.Println("✓ Pruebas ejecutadas.")
+//}
+
 
 func cargarEnBoltDB() {
 	fmt.Println("✓ Datos cargados en BoltDB")
