@@ -11,6 +11,19 @@ import (
 	"time"
 )
 
+func cargarEnBoltDB() {
+	db, err := bolt.Open("barboza_kidjekouchian_oviedo_db1_boltdb", 0600, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	
+	// func publica de mainBoltDb.go
+	CargarDatosEnBoltDB(db)
+
+	fmt.Println("✓ Datos cargados en BoltDB")
+}
+
 var opciones = []string{
 	"Crear base de datos",
 	"Crear tablas",
@@ -100,12 +113,16 @@ func main() {
 		case 8:
 			cargarEnBoltDB()
 		case 0:
-			fmt.Println("Saliendo del sistema...")
-			os.Exit(0)
+			salir()
 		default:
 			fmt.Println("Opción no válida.")
 		}
 	}
+}
+
+func salir(){
+	fmt.Println("Saliendo del sistema...")
+	os.Exit(0)
 }
 
 func mostrarMenu() {
@@ -293,11 +310,6 @@ func iniciarPruebas(db *sql.DB) {
 	//fmt.Println("✓ Pruebas ejecutadas.")
 //}
 
-
-func cargarEnBoltDB() {
-	fmt.Println("✓ Datos cargados en BoltDB")
-}
-
 // Conexión a la base postgres administrativa
 func conexionABD() (*sql.DB, error) {
 	db, err := sql.Open("postgres", "user=postgres host=localhost dbname=postgres sslmode=disable")
@@ -331,51 +343,3 @@ func ejecutarScript(db *sql.DB, script string) error {
 	}
 	return nil
 }
-
-//parte boltDB
-
-func ConexionBoltDB(path string) (*bolt.DB, error) {
-    db, err := bolt.Open(path, 0600, nil)
-    if err != nil {
-        return nil, err
-    }
-    return db, nil
-}
-
-//presentaciones
-func ReadUnique(db *bolt.DB, bucketName string, key []byte) ([]byte, error) {
-    var buf []byte
-
-    // abre una transacción de lectura
-    err := db.View(func(tx *bolt.Tx) error {
-        b := tx.Bucket([]byte(bucketName))
-        buf = b.Get(key)
-        return nil
-    })
-
-    return buf, err
-}
-
-func CreateUpdate(db *bolt.DB, bucketName string, key []byte, val []byte) error {
-    // abre transacción de escritura
-    tx, err := db.Begin(true)
-    if err != nil {
-        return err
-    }
-    defer tx.Rollback()
-
-    b, _ := tx.CreateBucketIfNotExists([]byte(bucketName))
-
-    err = b.Put(key, val)
-    if err != nil {
-        return err
-    }
-
-    // cierra transacción
-    if err := tx.Commit(); err != nil {
-        return err
-    }
-
-    return nil
-}
-

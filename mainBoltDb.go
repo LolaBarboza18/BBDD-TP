@@ -5,7 +5,7 @@ import(
 	"fmt"
 	"log"
 	bolt "go.etcd.io/bbolt"
-	"os"
+	//"os"
 	//"time"
 )
 
@@ -58,53 +58,55 @@ type Butaca_por_funcion struct{
 	Estado string
 }
 
-var opciones = []string{		
-	"Cargar datos en BoltDB",	
-	"Salir",
-}
+//var opciones = []string{		
+//	"Cargar datos en BoltDB",	
+//	"Salir",
+//}
 
-func main(){
-		limpiarPantalla() 
-		
-		db,err:= bolt.Open("barboza_kidjekouchian_oviedo_db1_boltdb",0600,nil)
-		if err !=nil {
-			log.Fatal(err)
-		}
-		defer  db.Close()
-		
+//func main(){
+//		limpiarPantalla() 
+//		
+//
+//	for {
+//		mostrarMenu()
+//       		 var opcion int
+//    		 fmt.Print("opción> ")
+//    		  _, err := fmt.Scanln(&opcion)
 
-	for {
-		mostrarMenu()
-       		 var opcion int
-    		 fmt.Print("opción> ")
-    		  _, err := fmt.Scanln(&opcion)
-
-    		    if err != nil {
-          			  fmt.Println("Entrada inválida. Ingresá un número.")
-            		  continue
-	   }
+//    		    if err != nil {
+//          			  fmt.Println("Entrada inválida. Ingresá un número.")
+//            		  continue
+//	   }
 	   
-	   limpiarPantalla()
+//	   limpiarPantalla()
 	   
 
-		switch opcion {				
-		case 1:
-			cargarEnBoltDB(db)
-		case 0:
-			fmt.Println("Saliendo del sistema...")
-			db.Close()
-			os.Remove("barboza_kidjekouchian_oviedo_db1_boltdb")			
-			os.Exit(0)
-		default:
-			fmt.Println("Opción no válida.")
-		}
-	}
+//		switch opcion {				
+//		case 1:
+//		eliminarBase(db)
+//		cargarDatosEnBoltDB(db)
+//		case 0:
+//			salir(0)
+//		default:
+//			fmt.Println("Opción no válida.")
+//		}
+//	}
 	
 	
-}
+//}
 
+//func salir(){
+//	fmt.Println("Saliendo del sistema...")
+//	os.Exit(0)
+//}
 
-func cargarEnBoltDB(db *bolt.DB) {
+//func eliminarBase(db *bolt.DB){
+//	db.Close()
+//	os.Remove("barboza_kidjekouchian_oviedo_db1_boltdb")					
+//}
+
+//cargarDatosEnBoltDB(db) es privado!!!
+func CargarDatosEnBoltDB(db *bolt.DB) {
     cliente := []Cliente{
         {Id_cliente: 1, Nombre: "Julian", Apellido: "Kid", Dni: 30467630, Fecha_nacimiento: "1983/09/23", Telefono: "1167833335", Email: "juliankidje@hotmail.com"},
         {Id_cliente: 2, Nombre: "Luc", Apellido: "Ovi", Dni: 1111111, Fecha_nacimiento: "2000/02/21", Telefono: "11832335", Email: "luoviedo@hotmail.com"},
@@ -233,20 +235,20 @@ func cargarEnBoltDB(db *bolt.DB) {
  
 }
 
-func mostrarMenu() {
-	fmt.Println("\n### Menú ###")
-	for i, opcion := range opciones {
-		if i == len(opciones)-1 {
-			fmt.Printf("0 %s\n", opcion)
-		} else {
-			fmt.Printf("%d %s\n", i+1, opcion)
-		}
-	}
-}
+//func mostrarMenu() {
+//	fmt.Println("\n### Menú ###")
+//	for i, opcion := range opciones {
+//		if i == len(opciones)-1 {
+//			fmt.Printf("0 %s\n", opcion)
+//		} else {
+//			fmt.Printf("%d %s\n", i+1, opcion)
+//		}
+//	}
+//}
 
-func limpiarPantalla() {
-	fmt.Print("\033[H\033[2J")
-}
+//func limpiarPantalla() {
+//	fmt.Print("\033[H\033[2J")
+//}
 
  
   //crea o escribe el bucket
