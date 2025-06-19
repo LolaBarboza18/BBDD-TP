@@ -146,28 +146,28 @@ func cargarEnBoltDB(db *bolt.DB) {
     fmt.Printf("%s\n", data)
     
     
-    //fmt.Printf("%v\n", pelicula)
+    fmt.Printf("Pelicula:")
     data, err = json.MarshalIndent(pelicula, "", "    ")
     if err != nil {
         log.Fatalf("JSON marshalling failed: %s", err)
     }
-    //fmt.Printf("%s\n", data)
+    fmt.Printf("%s\n", data)
     
     
-    //fmt.Printf("%v\n", funcion)
+    fmt.Printf("Funcion:")
     data, err = json.MarshalIndent(funcion, "", "    ")
     if err != nil {
         log.Fatalf("JSON marshalling failed: %s", err)
     }
-    //fmt.Printf("%s\n", data)
+    fmt.Printf("%s\n", data)
     
     
-    //fmt.Printf("%v\n", butaca_por_funcion)
+    fmt.Printf("Butaca_por_funcion:")
     data, err = json.MarshalIndent(butaca_por_funcion, "", "    ")
     if err != nil {
         log.Fatalf("JSON marshalling failed: %s", err)
     }
-    //fmt.Printf("%s\n", data)
+    fmt.Printf("%s\n", data)
     
      
     for _, cliente := range cliente {
@@ -179,20 +179,58 @@ func cargarEnBoltDB(db *bolt.DB) {
     err = CreateUpdate(db, "clientes", []byte(key), data)
     if err != nil {
         log.Fatalf("Error al guardar cliente: %v", err)
-    }
-    
+    }  
+  }
     
      for _, sala_cine := range sala_cine {
     data, err := json.Marshal(sala_cine)
     if err != nil {
-        log.Fatalf("Error al serializar cliente: %v", err)
+        log.Fatalf("Error al serializar sala_cine: %v", err)
     }
     key := fmt.Sprintf("%d", sala_cine.Id_sala)
     err = CreateUpdate(db, "sala_cines", []byte(key), data)
     if err != nil {
-        log.Fatalf("Error al guardar cliente: %v", err)
+        log.Fatalf("Error al guardar sala_cines: %v", err)
     }
-} } 
+  }
+  
+  for _, pelicula := range pelicula {
+    data, err := json.Marshal(pelicula)
+    if err != nil {
+        log.Fatalf("Error al serializar pelicula: %v", err)
+    }
+    key := fmt.Sprintf("%d", pelicula.Id_pelicula)
+    err = CreateUpdate(db, "pelicula", []byte(key), data)
+    if err != nil {
+        log.Fatalf("Error al guardar pelicula: %v", err)
+    }
+  }
+  
+  for _, funcion := range funcion {
+    data, err := json.Marshal(funcion)
+    if err != nil {
+        log.Fatalf("Error al serializar funcion: %v", err)
+    }
+    key := fmt.Sprintf("%d", funcion.Id_funcion)
+    err = CreateUpdate(db, "funcion", []byte(key), data)
+    if err != nil {
+        log.Fatalf("Error al guardar funcion: %v", err)
+    }
+  }
+  
+  for _, butaca_por_funcion := range butaca_por_funcion {
+    data, err := json.Marshal(butaca_por_funcion)
+    if err != nil {
+        log.Fatalf("Error al serializar butaca_por_funcion: %v", err)
+    }
+    key := fmt.Sprintf("%d", butaca_por_funcion.Id_funcion)
+    err = CreateUpdate(db, "butaca_por_funcion", []byte(key), data)
+    if err != nil {
+        log.Fatalf("Error al guardar butaca_por_funcion: %v", err)
+    }
+  }
+   
+ 
 }
 
 func mostrarMenu() {
