@@ -8,15 +8,21 @@ _formato_sala char(10);
 _fechahora_inicio timestamp;
 _fechahora_fin timestamp;
 _fechahora_actual timestamp;
+existe_funcion bool;
+existe_pelicula bool;
+fechahora_valida bool;
+
 BEGIN
-	if not exists(select 1 from sala_cine where id_sala = _id_sala) then
-		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+	select exists(select 1 from sala_cine where id_sala = _id_sala) into existe_funcion;
+	
+	if not existe_funcion then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
 		values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'sala de cine no válida');
 		RETURN -1;
 	end if;
 
-	if not exists(select 1 from pelicula where id_pelicula = _id_pelicula) then
-		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+	select exists (select 1 from pelicula where id_pelicula = _id_pelicula) into existe_pelicula;
+	
+	if not existe_pelicula then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
         values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'id de película no válido');
 		RETURN -1;
 	end if;
@@ -44,11 +50,9 @@ BEGIN
 
 	_fechahora_fin := _fechahora_inicio + (_duracion || ' minutes')::interval;
 
-
-	if exists(select 1 from funcion where id_sala = _id_sala and
-		((fecha_inicio + hora_inicio between _fechahora_inicio and _fechahora_fin) or (fecha_fin + hora_fin between _fechahora_inicio and _fechahora_fin) or (_fechahora_inicio between fecha_inicio + hora_inicio and fecha_fin + hora_fin))
-		) then
-		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+	select exists(select 1 from funcion where id_sala = _id_sala and
+		((fecha_inicio + hora_inicio between _fechahora_inicio and _fechahora_fin) or (fecha_fin + hora_fin between _fechahora_inicio and _fechahora_fin) or (_fechahora_inicio between fecha_inicio + hora_inicio and fecha_fin + hora_fin))) into fechahora_valida;
+	if not fechahora_valida then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
         values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'no se permite solapar funciones en una sala');
 		RETURN -1;
 	end if;

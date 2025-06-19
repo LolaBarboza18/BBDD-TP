@@ -248,9 +248,9 @@ func crearProceduresYTriggers(db *sql.DB) {
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("ejecutando pruebas...")
 
-	var resultado bool
-	db.QueryRow("SELECT reservar_butaca($1::int, $2::int, $3::int, $4::int)",
-		18, 1, 1, 10).Scan(&resultado)
+	var resultado int
+	db.QueryRow("SELECT apertura_de_funcion($1::int, $2::date, $3::time, $4::int)",
+		2, "2025-06-27", "15:00:00", 3).Scan(&resultado)
 	
 
 //  CAMBIAMOS ESTO POR QUERY DESPUES
