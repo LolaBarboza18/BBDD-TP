@@ -216,12 +216,12 @@ func iniciarPruebas(db *sql.DB) {
 //	}
 //	defer rows.Close()
 
-	if _id_funcion == -1 {
-		fmt.Printf("la función NO pudo abrirse, validación fallida")
-	} else {
-		fmt.Printf("funcion abierta con ID: ", v_id_funcion)
+//	if _id_funcion == -1 {
+//		fmt.Printf("la función NO pudo abrirse, validación fallida")
+//	} else {
+//		fmt.Printf("funcion abierta con ID: ", v_id_funcion)
 		
-	} 
+//	} 
 	fmt.Println("✓ Pruebas ejecutadas")
 }
 

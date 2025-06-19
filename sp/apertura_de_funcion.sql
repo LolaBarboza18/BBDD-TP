@@ -10,11 +10,15 @@ _fechahora_fin timestamp;
 _fechahora_actual timestamp;
 BEGIN
 	if not exists(select 1 from sala_cine where id_sala = _id_sala) then
-		raise exception 'id de sala no válido.';
+		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+		values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'sala de cine no válida');
+		RETURN -1;
 	end if;
-	
+
 	if not exists(select 1 from pelicula where id_pelicula = _id_pelicula) then
-		raise exception 'id de pelicula no válido.';
+		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'id de película no válido');
+		RETURN -1;
 	end if;
 
 	select duracion, formato into _duracion, _formato_peli
@@ -24,23 +28,29 @@ BEGIN
     from sala_cine where id_sala = _id_sala;
 
 	if _formato_sala != _formato_peli then
-        raise exception 'sala no habilitada para el formato de la pelicula';
+		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'sala no habilitada para el formato de la película');
+		RETURN -1;
     end if;
 
 	_fechahora_inicio := _fecha_inicio + _hora_inicio;
 	_fechahora_actual := CURRENT_TIMESTAMP;
 
 	if _fechahora_inicio <= _fechahora_actual then
-		raise exception 'no se permite abrir una nueva función con retroactividad.';
+		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'no se permite abrir una nueva función con retroactividad');
+		RETURN -1;
 	end if;
 
 	_fechahora_fin := _fechahora_inicio + (_duracion || ' minutes')::interval;
 
 
 	if exists(select 1 from funcion where id_sala = _id_sala and
-		((fecha_inicio + hora_inicio between _fechahora_inicio and _fechahora_fin) or (fecha_fin + hora_fin between _fechahora_inicio and _fechahora_fin) or (_fechahora_inicio between fecha_inicio + hora_inicio and fecha_fin + hora_fin))		
-		) then 
-		raise exception 'no se permite solapar funciones en una sala.';
+		((fecha_inicio + hora_inicio between _fechahora_inicio and _fechahora_fin) or (fecha_fin + hora_fin between _fechahora_inicio and _fechahora_fin) or (_fechahora_inicio between fecha_inicio + hora_inicio and fecha_fin + hora_fin))
+		) then
+		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
+        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'no se permite solapar funciones en una sala');
+		RETURN -1;
 	end if;
 
 -- si las validaciones pasan correctamente, entonces...
@@ -59,9 +69,5 @@ RETURNING id_funcion INTO _id_funcion;
 
 RETURN _id_funcion;
 
-EXCEPTION
-		when others then
-			raise notice '%', SQLERRM;
-			RETURN -1;
 END;
 $$ LANGUAGE plpgsql;
