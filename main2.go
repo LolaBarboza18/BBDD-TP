@@ -196,24 +196,52 @@ func cargarDatos(db *sql.DB) {
 }
 
 func crearProceduresYTriggers(db *sql.DB) {
-	//script, err := leerScript("sp/apertura_de_funcion.sql")
-    //if err != nil {
-    //    log.Fatal(err)
-    //}
-    //err = ejecutarScript(db, script)
-    //if err != nil {
-    //    log.Fatal(err)
-    //}
-    
-    
-    script, err := leerScript("sp/reserva_de_butaca.sql")
+	script1, err := leerScript("sp/apertura_de_funcion.sql")
     if err != nil {
         log.Fatal(err)
     }
-    err = ejecutarScript(db, script)
+    err = ejecutarScript(db, script1)
     if err != nil {
         log.Fatal(err)
     }
+    
+    
+    script2, err := leerScript("sp/reserva_de_butaca.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script2)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+	script3, err := leerScript("sp/compra_de_butaca.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script3)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+	script4, err := leerScript("sp/envio_email_sp.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script4)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+	script5, err := leerScript("triggers/envio_email_tr.sql")
+    if err != nil {
+        log.Fatal(err)
+    }
+    err = ejecutarScript(db, script5)
+    if err != nil {
+        log.Fatal(err)
+    }
+
 	fmt.Println("✓ Stored Procedures y Triggers creados")
 }
 
@@ -225,6 +253,7 @@ func iniciarPruebas(db *sql.DB) {
 		18, 1, 1, 10).Scan(&resultado)
 	
 
+//  CAMBIAMOS ESTO POR QUERY DESPUES
 
 //	rows, err := db.Query(query)
 //	if err != nil {

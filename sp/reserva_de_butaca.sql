@@ -1,6 +1,6 @@
 
 
-create function reservar_butaca(_id_funcion int,_nro_fila int, _nro_butaca int,_id_cliente int) returns boolean as $$
+create or replace function reservar_butaca(_id_funcion int,_nro_fila int, _nro_butaca int,_id_cliente int) returns boolean as $$
 
 DECLARE
     v_id_sala int;
