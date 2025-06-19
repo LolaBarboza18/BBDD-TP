@@ -219,10 +219,26 @@ func crearProceduresYTriggers(db *sql.DB) {
 
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("ejecutando pruebas...")
+
 	var resultado bool
 	db.QueryRow("SELECT reservar_butaca($1::int, $2::int, $3::int, $4::int)",
 		18, 1, 1, 10).Scan(&resultado)
 	
+
+
+//	rows, err := db.Query(query)
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	defer rows.Close()
+
+//	if _id_funcion == -1 {
+//		fmt.Printf("la función NO pudo abrirse, validación fallida")
+//	} else {
+//		fmt.Printf("funcion abierta con ID: ", v_id_funcion)
+		
+//	} 
+
 	fmt.Println("✓ Pruebas ejecutadas")
 }
 
