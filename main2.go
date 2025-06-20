@@ -263,28 +263,43 @@ func crearProceduresYTriggers(db *sql.DB) {
 }
 
 func iniciarPruebas(db *sql.DB) {
-	fmt.Println("ejecutando pruebas...")
+	fmt.Println("→ Ejecutando pruebas...")
+	// devuelven un numero
+	//ejecutarPrueba(db, "sql/nueva_funcion1.sql")
+	//ejecutarPrueba(db, "sql/nueva_funcion2.sql")
+	//ejecutarPrueba(db, "sql/nueva_funcion3.sql")
+	//devuelven un boolean
+	ejecutarPrueba(db, "sql/reservar_butaca1.sql")
+	ejecutarPrueba(db, "sql/reservar_butaca2.sql")
+	ejecutarPrueba(db, "sql/reservar_butaca3.sql")
+	//ejecutarPrueba(db, "sql/comprar_butaca1.sql")
+	//ejecutarPrueba(db, "sql/comprar_butaca2.sql")
+	//ejecutarPrueba(db, "sql/comprar_butaca3.sql")
+	//ejecutarPrueba(db, "sql/comprar_butaca4.sql")
+	//ejecutarPrueba(db, "sql/comprar_butaca5.sql")
+	
+	fmt.Println("✓ Pruebas ejecutadas")
+}
 
-	query, err := leerScript("sql/reservar_butaca1.sql")
+func ejecutarPrueba(db *sql.DB, path string) {	
+	query, err := leerScript(path)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("Error al leer el script %s: %v", path, err)
 	}
 
 	var resultado bool
 	err = db.QueryRow(query).Scan(&resultado)
 	if err != nil {
-		log.Fatal("Error al ejecutar el stored procedure:", err)
+		log.Fatalf("Error al ejecutar el script %s: %v", path, err)
 	}
 
-	if resultado {
-		fmt.Println("Reserva realizada correctamente.")
-	} else {
-		fmt.Println("Reserva NO realizada.")
-	}	
-
-
-	fmt.Println("✓ Pruebas ejecutadas")
+	//if resultado {
+	//	fmt.Printf("%s: operación realizada correctamente.\n", path)
+	//} else {
+	//	fmt.Printf("%s: operación NO realizada.\n", path)
+	//}
 }
+
 
 // Conexión a la base postgres administrativa
 func conexionABD() (*sql.DB, error) {
