@@ -207,7 +207,7 @@ func cargarEnBoltDB() {
 	defer db.Close()
 	
 	// func publica de mainBoltDb.go
-	CargarDatosEnBoltDB(db)
+	CargarDatosEnBoltDb(db)
 
 	fmt.Println("✓ Datos cargados en BoltDB")
 }
