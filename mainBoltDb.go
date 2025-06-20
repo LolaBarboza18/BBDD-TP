@@ -59,31 +59,72 @@ type Butaca_por_funcion struct{
 }
 
 //cargarDatosEnBoltDB(db) es privado!!!
-func CargarDatosEnBoltDb(db *bolt.DB) {
-    cliente := []Cliente{
-        {Id_cliente: 1, Nombre: "Julian", Apellido: "Kid", Dni: 30467630, Fecha_nacimiento: "1983/09/23", Telefono: "1167833335", Email: "juliankidje@hotmail.com"},
-        {Id_cliente: 2, Nombre: "Luc", Apellido: "Ovi", Dni: 1111111, Fecha_nacimiento: "2000/02/21", Telefono: "11832335", Email: "luoviedo@hotmail.com"},
-    }
-
-    sala_cine := []Sala_cine{
-        {Id_sala: 1, Nombre: "Pepe", Formato: "2d", Nro_filas: 10, Nro_butacas: 10, Capacidad_total: 100 },
-        {Id_sala: 2, Nombre: "Argento", Formato: "3d", Nro_filas: 23, Nro_butacas: 12, Capacidad_total: 276 },
-    }
+func CargarDatosEnBoltDb(db *bolt.DB) {    
     
+    cliente := []Cliente{
+    {Id_cliente: 1, Nombre: "Ken", Apellido: "Thompson", Dni: 5153057, Fecha_nacimiento: "1995/05/05", Telefono: "15-2889-7948", Email: "ken@thompson.org"},
+    {Id_cliente: 2, Nombre: "Dennis", Apellido: "Ritchie", Dni: 25610126, Fecha_nacimiento: "1955/04/11", Telefono: "15-7811-5045", Email: "dennis@ritchie.org"},
+    {Id_cliente: 3, Nombre: "Donald", Apellido: "Knuth", Dni: 9168297, Fecha_nacimiento: "1984/04/05", Telefono: "15-2780-6005", Email: "don@knuth.org"},
+    {Id_cliente: 4, Nombre: "Rob", Apellido: "Pike", Dni: 4915593, Fecha_nacimiento: "1946/08/16", Telefono: "15-1114-9719", Email: "rob@pike.org"},
+    {Id_cliente: 5, Nombre: "Douglas", Apellido: "McIlroy", Dni: 33187055, Fecha_nacimiento: "1939/06/09", Telefono: "15-9625-0245", Email: "douglas@mcilroy.org"},
+    {Id_cliente: 6, Nombre: "Brian", Apellido: "Kernighan", Dni: 13897948, Fecha_nacimiento: "1992/11/22", Telefono: "15-6410-6066", Email: "brian@kernighan.org"},
+    {Id_cliente: 7, Nombre: "Bill", Apellido: "Joy", Dni: 34115045, Fecha_nacimiento: "1954/02/04", Telefono: "15-4215-8655", Email: "bill@joy.org"},
+    {Id_cliente: 8, Nombre: "Marshall Kirk", Apellido: "McKusick", Dni: 9806005, Fecha_nacimiento: "1995/12/27", Telefono: "15-5197-4379", Email: "marshall_kirk@mckusick.org"},
+    {Id_cliente: 9, Nombre: "Theo", Apellido: "de Raadt", Dni: 5149719, Fecha_nacimiento: "1950/02/07", Telefono: "15-6470-9444", Email: "theo@deraadt.org"},
+    {Id_cliente: 10, Nombre: "Cristina", Apellido: "Kirchner", Dni: 6250245, Fecha_nacimiento: "1990/08/17", Telefono: "15-5291-0113", Email: "cfk@fpv.gov.ar"},
+    {Id_cliente: 11, Nombre: "Diego", Apellido: "Maradona", Dni: 19158655, Fecha_nacimiento: "1985/02/27", Telefono: "15-3361-4854", Email: "diego@dios.com.ar"},
+    {Id_cliente: 12, Nombre: "Martín", Apellido: "Palermo", Dni: 5974379, Fecha_nacimiento: "1918/06/09", Telefono: "15-9877-3169", Email: "martin@palermo.com.ar"},
+    {Id_cliente: 13, Nombre: "Guillermo", Apellido: "Barros Schelotto", Dni: 3910113, Fecha_nacimiento: "1982/05/03", Telefono: "15-5020-5695", Email: "guille@melli.com.ar"},
+    {Id_cliente: 14, Nombre: "Susú", Apellido: "Pecoraro", Dni: 7547862, Fecha_nacimiento: "1935/04/03", Telefono: "15-6695-9505", Email: "susu@pecoraro.com.ar"},
+    {Id_cliente: 15, Nombre: "Norma", Apellido: "Aleandro", Dni: 26614854, Fecha_nacimiento: "1992/03/18", Telefono: "15-9155-4115", Email: "norma@aleandro.com.ar"},
+    {Id_cliente: 16, Nombre: "Soledad", Apellido: "Silveyra", Dni: 7773169, Fecha_nacimiento: "1957/07/28", Telefono: "15-9184-4522", Email: "sole@silveyra.com.ar"},
+    {Id_cliente: 17, Nombre: "Libertad", Apellido: "Lamarque", Dni: 32205695, Fecha_nacimiento: "1971/03/07", Telefono: "15-6363-9690", Email: "libertad@lamarque.com.ar"},
+    {Id_cliente: 18, Nombre: "Ana María", Apellido: "Picchio", Dni: 19020903, Fecha_nacimiento: "1946/08/06", Telefono: "15-4819-2117", Email: "ana.maria@picchio.com.ar"},
+    {Id_cliente: 19, Nombre: "Niní", Apellido: "Marshall", Dni: 10535508, Fecha_nacimiento: "1951/09/07", Telefono: "15-9799-6045", Email: "nini@marshall.com"},
+    {Id_cliente: 20, Nombre: "Claudia", Apellido: "Lapacó", Dni: 30934609, Fecha_nacimiento: "1961/08/03", Telefono: "15-2005-4879", Email: "claudia@lapaco.com.ar"},
+}
+    sala_cine := []Sala_cine{
+    {Id_sala: 1, Nombre: "Maria Luisa Bemberg", Formato: "2d", Nro_filas: 15, Nro_butacas: 12, Capacidad_total: 180},
+    {Id_sala: 2, Nombre: "Alfred Hitchcock", Formato: "2d", Nro_filas: 15, Nro_butacas: 12, Capacidad_total: 180},
+    {Id_sala: 3, Nombre: "Martin Scorsese", Formato: "2d", Nro_filas: 20, Nro_butacas: 15, Capacidad_total: 300},
+    {Id_sala: 4, Nombre: "Federico Fellini", Formato: "2d", Nro_filas: 20, Nro_butacas: 15, Capacidad_total: 300},
+    {Id_sala: 5, Nombre: "Pino Solanas", Formato: "2d", Nro_filas: 20, Nro_butacas: 15, Capacidad_total: 300},
+    {Id_sala: 6, Nombre: "Pedro Almodovar", Formato: "2d", Nro_filas: 25, Nro_butacas: 20, Capacidad_total: 500},
+    {Id_sala: 7, Nombre: "Akira Kurosawa", Formato: "3d", Nro_filas: 15, Nro_butacas: 12, Capacidad_total: 180},
+    {Id_sala: 8, Nombre: "Eliseo Subiela", Formato: "3d", Nro_filas: 15, Nro_butacas: 12, Capacidad_total: 180},
+    {Id_sala: 9, Nombre: "Stanley Kubrick", Formato: "3d", Nro_filas: 20, Nro_butacas: 15, Capacidad_total: 300},
+    {Id_sala: 10, Nombre: "Steven Spielberg", Formato: "4d", Nro_filas: 15, Nro_butacas: 12, Capacidad_total: 180},
+}
+   
     pelicula := []Pelicula{
-        {Id_pelicula: 1, Titulo: "bttf", Duracion: "2hs", Director: "Spilberg", Origen: "yanki", Formato: "2d" },
-        {Id_pelicula: 2, Titulo: "tlotr", Duracion: "3hs", Director: "nuse", Origen: "eeuu", Formato: "3d" },
-    }
-
-    funcion := []Funcion{
-        {Id_funcion: 1, Id_sala: 232 , Fecha_inicio: "2025/07/23", Hora_inicio: "111", Fecha_fin: "222", Hora_fin: "333", Id_pelicula: 22, Butacas_disponibles:20 },
-        {Id_funcion: 2, Id_sala: 221 , Fecha_inicio: "2025/03/25", Hora_inicio: "101", Fecha_fin: "202", Hora_fin: "303", Id_pelicula: 98, Butacas_disponibles:1 },
-    }
-
+    {Id_pelicula: 1, Titulo: "Memento", Duracion: "01:55", Director: "Christopher Nolan", Origen: "Estados Unidos", Formato: "2d"},
+    {Id_pelicula: 2, Titulo: "Nueve reinas", Duracion: "01:54", Director: "Fabian Bielinsky", Origen: "Argentina", Formato: "2d"},
+    {Id_pelicula: 3, Titulo: "Harry Potter y el caliz de fuego", Duracion: "02:37", Director: "Mike Newell", Origen: "Reino Unido", Formato: "3d"},
+    {Id_pelicula: 4, Titulo: "Charly y la fabrica de chocolate", Duracion: "01:56", Director: "Tim Burton", Origen: "Estados Unidos", Formato: "3d"},
+    {Id_pelicula: 5, Titulo: "El secreto de sus ojos", Duracion: "02:09", Director: "Juan Jose Campanella", Origen: "Argentina", Formato: "2d"},
+    {Id_pelicula: 6, Titulo: "Relatos salvajes", Duracion: "01:59", Director: "Damian Szifron", Origen: "Argentina", Formato: "2d"},
+    {Id_pelicula: 7, Titulo: "El codigo Enigma", Duracion: "01:54", Director: "Morten Tyldum", Origen: "Reino Unido", Formato: "2d"},
+    {Id_pelicula: 8, Titulo: "Avatar", Duracion: "02:41", Director: "James Cameron", Origen: "Estados Unidos", Formato: "3d"},
+    {Id_pelicula: 9, Titulo: "Mision imposible: sentencia final", Duracion: "02:49", Director: "Christopher McQuarrie", Origen: "Estados Unidos", Formato: "4d"},
+    {Id_pelicula: 10, Titulo: "Lilo & Stich", Duracion: "01:48", Director: "Dean Fleischer-Camp", Origen: "Estados Unidos", Formato: "4d"},
+    {Id_pelicula: 11, Titulo: "Roma", Duracion: "02:15", Director: "Dalfonso Cuaron", Origen: "Mexico", Formato: "2d"},
+    {Id_pelicula: 12, Titulo: "Un asunto de familia", Duracion: "02:01", Director: "Hirokazu Koreeda", Origen: "Japon", Formato: "2d"},
+    {Id_pelicula: 13, Titulo: "La sociedad de la nieve", Duracion: "02:24", Director: "Juan Antonio Bayona", Origen: "España", Formato: "2d"},
+    {Id_pelicula: 14, Titulo: "El señor de los anillos: Las dos torres", Duracion: "02:59", Director: "Peter Jackson", Origen: "Nueva Zelandia", Formato: "3d"},
+    {Id_pelicula: 15, Titulo: "Los increibles", Duracion: "01:55", Director: "Brad Bird", Origen: "Estados Unidos", Formato: "2d"},
+}
+	funcion := []Funcion{
+    {Id_funcion: 1, Id_sala: 2, Fecha_inicio: "2025/06/27", Hora_inicio: "15:00", Fecha_fin: "2025/06/27", Hora_fin: "17:37", Id_pelicula: 3, Butacas_disponibles: 180},
+    {Id_funcion: 2, Id_sala: 1, Fecha_inicio: "2025/06/27", Hora_inicio: "14:00", Fecha_fin: "2025/06/27", Hora_fin: "15:59", Id_pelicula: 6, Butacas_disponibles: 180},
+    {Id_funcion: 3, Id_sala: 9, Fecha_inicio: "2025/06/27", Hora_inicio: "15:00", Fecha_fin: "2025/06/27", Hora_fin: "17:37", Id_pelicula: 3, Butacas_disponibles: 300},
+}   
     butaca_por_funcion := []Butaca_por_funcion{
-        {Id_funcion: 1, Nro_fila: 22 , Nro_butaca: 12, Id_cliente: 444, Estado: "comprado"},
-        {Id_funcion: 2, Nro_fila: 13 , Nro_butaca: 15, Id_cliente: 3423, Estado: "comprado"},
-    }
+    {Id_funcion: 3, Nro_fila: 1, Nro_butaca: 1, Id_cliente: 10, Estado: "comprado"},
+    {Id_funcion: 1, Nro_fila: 10, Nro_butaca: 6, Id_cliente: 15, Estado: "comprado"},
+    {Id_funcion: 1, Nro_fila: 10, Nro_butaca: 5, Id_cliente: 8, Estado: "comprado"},
+    {Id_funcion: 1, Nro_fila: 10, Nro_butaca: 8, Id_cliente: 15, Estado: "comprado"},
+    {Id_funcion: 2, Nro_fila: 19, Nro_butaca: 10, Id_cliente: 1, Estado: "comprado"},
+}
     
     fmt.Printf("Clientes:")
     data, err := json.MarshalIndent(cliente, "", "    ")
