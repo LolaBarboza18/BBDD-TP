@@ -59,7 +59,7 @@ type Butaca_por_funcion struct{
 }
 
 //cargarDatosEnBoltDB(db) es privado!!!
-func CargarDatosEnBoltDB(db *bolt.DB) {
+func CargarDatosEnBoltDb(db *bolt.DB) {
     cliente := []Cliente{
         {Id_cliente: 1, Nombre: "Julian", Apellido: "Kid", Dni: 30467630, Fecha_nacimiento: "1983/09/23", Telefono: "1167833335", Email: "juliankidje@hotmail.com"},
         {Id_cliente: 2, Nombre: "Luc", Apellido: "Ovi", Dni: 1111111, Fecha_nacimiento: "2000/02/21", Telefono: "11832335", Email: "luoviedo@hotmail.com"},

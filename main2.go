@@ -11,15 +11,18 @@ import (
 	"time"
 )
 
+
+
 func cargarEnBoltDB() {
 	db, err := bolt.Open("barboza_kidjekouchian_oviedo_db1_boltdb", 0600, nil)
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer db.Close()
-	
+		
 	// func publica de mainBoltDb.go
-	CargarDatosEnBoltDB(db)
+
+	CargarDatosEnBoltDb(db)
 
 	fmt.Println("✓ Datos cargados en BoltDB")
 }
