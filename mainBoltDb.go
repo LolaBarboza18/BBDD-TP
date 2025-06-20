@@ -58,53 +58,6 @@ type Butaca_por_funcion struct{
 	Estado string
 }
 
-//var opciones = []string{		
-//	"Cargar datos en BoltDB",	
-//	"Salir",
-//}
-
-//func main(){
-//		limpiarPantalla() 
-//		
-//
-//	for {
-//		mostrarMenu()
-//       		 var opcion int
-//    		 fmt.Print("opción> ")
-//    		  _, err := fmt.Scanln(&opcion)
-
-//    		    if err != nil {
-//          			  fmt.Println("Entrada inválida. Ingresá un número.")
-//            		  continue
-//	   }
-	   
-//	   limpiarPantalla()
-	   
-
-//		switch opcion {				
-//		case 1:
-//		eliminarBase(db)
-//		cargarDatosEnBoltDB(db)
-//		case 0:
-//			salir(0)
-//		default:
-//			fmt.Println("Opción no válida.")
-//		}
-//	}
-	
-	
-//}
-
-//func salir(){
-//	fmt.Println("Saliendo del sistema...")
-//	os.Exit(0)
-//}
-
-//func eliminarBase(db *bolt.DB){
-//	db.Close()
-//	os.Remove("barboza_kidjekouchian_oviedo_db1_boltdb")					
-//}
-
 //cargarDatosEnBoltDB(db) es privado!!!
 func CargarDatosEnBoltDB(db *bolt.DB) {
     cliente := []Cliente{
@@ -290,4 +243,51 @@ func ReadUnique(db *bolt.DB, bucketName string, key []byte) ([]byte, error) {
     return buf, err
 }
 
+
+//var opciones = []string{		
+//	"Cargar datos en BoltDB",	
+//	"Salir",
+//}
+
+//func main(){
+//		limpiarPantalla() 
+//		
+//
+//	for {
+//		mostrarMenu()
+//       		 var opcion int
+//    		 fmt.Print("opción> ")
+//    		  _, err := fmt.Scanln(&opcion)
+
+//    		    if err != nil {
+//          			  fmt.Println("Entrada inválida. Ingresá un número.")
+//            		  continue
+//	   }
+	   
+//	   limpiarPantalla()
+	   
+
+//		switch opcion {				
+//		case 1:
+//		eliminarBase(db)
+//		cargarDatosEnBoltDB(db)
+//		case 0:
+//			salir(0)
+//		default:
+//			fmt.Println("Opción no válida.")
+//		}
+//	}
+	
+	
+//}
+
+//func salir(){
+//	fmt.Println("Saliendo del sistema...")
+//	os.Exit(0)
+//}
+
+//func eliminarBase(db *bolt.DB){
+//	db.Close()
+//	os.Remove("barboza_kidjekouchian_oviedo_db1_boltdb")					
+//}
 

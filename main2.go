@@ -265,50 +265,26 @@ func crearProceduresYTriggers(db *sql.DB) {
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("ejecutando pruebas...")
 
-	var resultado int
-	db.QueryRow("SELECT apertura_de_funcion($1::int, $2::date, $3::time, $4::int)",
-		2, "2025-06-27", "15:00:00", 3).Scan(&resultado)
-	
+	query, err := leerScript("sql/reservar_butaca1.sql")
+	if err != nil {
+		log.Fatal(err)
+	}
 
-//  CAMBIAMOS ESTO POR QUERY DESPUES
+	var resultado bool
+	err = db.QueryRow(query).Scan(&resultado)
+	if err != nil {
+		log.Fatal("Error al ejecutar el stored procedure:", err)
+	}
 
-//	rows, err := db.Query(query)
-//	if err != nil {
-//		log.Fatal(err)
-//	}
-//	defer rows.Close()
+	if resultado {
+		fmt.Println("Reserva realizada correctamente.")
+	} else {
+		fmt.Println("Reserva NO realizada.")
+	}	
 
-//	if _id_funcion == -1 {
-//		fmt.Printf("la función NO pudo abrirse, validación fallida")
-//	} else {
-//		fmt.Printf("funcion abierta con ID: ", v_id_funcion)
-		
-//	} 
 
 	fmt.Println("✓ Pruebas ejecutadas")
 }
-
-
-//func iniciarPruebas(db *sql.DB) {
-	//fmt.Println("→ Ejecutando pruebas...")
-
-	//var resultado bool
-	//err := db.QueryRow("SELECT reservar_butaca($1::int, $2::int, $3::int, $4::int)",
-		//1, 13, 14, 15).Scan(&resultado)
-
-	//if err != nil {
-		//fmt.Println("✗ Error al ejecutar la función:", err)
-		//return
-	//}
-
-	//if resultado == false {
-		//fmt.Println("✗ La función NO pudo abrirse, validación fallida.")
-	//} else {
-		//fmt.Println("✓ Función abierta con ID:", resultado)
-	//}
-
-	//fmt.Println("✓ Pruebas ejecutadas.")
-//}
 
 // Conexión a la base postgres administrativa
 func conexionABD() (*sql.DB, error) {
