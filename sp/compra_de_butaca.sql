@@ -1,43 +1,88 @@
-create or replace function comprar_butaca(_id_funcion int, _id_cliente int, _fila int, _butaca int) returns boolean as $$
-declare 
-_id_sala int;
-filas_max int;
-butacas_max int;
-butaca_estado CHAR(15);
-cliente_compra int;
-begin
-	if not exists(select id_sala into _id_sala from funcion where id_funcion = _id_funcion) then
-		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('compra de butaca', _id_sala, NOW(), NULL, _id_funcion, _fila, _butaca, cliente_compra, NOW(), 'id de funcion no válido');
-		return false;
-	end if;
+CREATE OR REPLACE FUNCTION comprar_butaca(
+    _id_funcion INT,
+    _id_cliente INT,
+    _fila INT,
+    _butaca INT
+) RETURNS BOOLEAN AS $$
+DECLARE
+    _id_sala INT;
+    filas_max INT;
+    butacas_max INT;
+    butaca_estado CHAR(15);
+    cliente_actual INT;
+BEGIN
+    -- Validar existencia de la función
+    -- Primero consulta
+    SELECT id_sala INTO _id_sala FROM funcion WHERE id_funcion = _id_funcion;
 
-	select nro_filas, nro_butacas_por_fila into filas_max, butacas_max from sala_cine where id_sala = _id_sala;
+    -- si no existe se crea
+    IF NOT FOUND THEN
+        INSERT INTO error (
+            operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,
+            nro_fila, nro_butaca, id_cliente, f_error, motivo
+        ) VALUES (
+            'compra de butaca', NULL, NOW(), NULL, _id_funcion,
+            _fila, _butaca, _id_cliente, NOW(), 'id de función no válido'
+        );
+        RETURN FALSE;
+    END IF;
 
-	if _fila < 1 or _fila > filas_max or _butaca < 1 or _butaca > butacas_max then
-		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('compra de butaca', _id_sala, NOW(), NULL, _id_funcion, _fila, _butaca, cliente_compra, NOW(), 'no existe número de fila o butaca');
-        return false;
-	end if;
+    -- Validar rangos de fila y butaca para la sala
+    SELECT nro_filas, nro_butacas_por_fila INTO filas_max, butacas_max
+    FROM sala_cine WHERE id_sala = _id_sala;
 
-	select estado, id_cliente into butaca_estado, _id_cliente from butaca_por_funcion where id_funcion = _id_funcion and nro_fila = _fila and nro_butaca = _butaca;
-	if found then
-		if butaca_estado = 'ocupada' or (butaca_estado = 'reservada' and cliente_compra != _id_cliente) then
-			insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('compra de butaca', _id_sala, NOW(), NULL, _id_funcion, _fila, _butaca, cliente_compra, NOW(), 'butaca ocupada por otro cliente.');
-			return false;
-		end if;
+    IF _fila < 1 OR _fila > filas_max OR _butaca < 1 OR _butaca > butacas_max THEN
+        INSERT INTO error (
+            operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,
+            nro_fila, nro_butaca, id_cliente, f_error, motivo
+        ) VALUES (
+            'compra de butaca', _id_sala, NOW(), NULL, _id_funcion,
+            _fila, _butaca, _id_cliente, NOW(), 'no existe número de fila ó butaca'
+        );
+        RETURN FALSE;
+    END IF;
 
-		update butaca_por_funcion set estado = 'comprada', id_cliente = _id_cliente where id_funcion = _id_funcion and nro_fila = _fila and nro_butaca = _butaca;
-	else
-		insert into butaca_por_funcion(id_funcion, nro_fila, nro_butaca, id_cliente, estado) values (_id_funcion, _fila, _butaca, _id_cliente, 'comprada');
+    -- Buscar estado actual de la butaca si existe
+    SELECT estado, id_cliente INTO butaca_estado, cliente_actual
+    FROM butaca_por_funcion
+    WHERE id_funcion = _id_funcion AND nro_fila = _fila AND nro_butaca = _butaca;
 
-		update funcion set butacas_disponibles = butacas_disponibles - 1 where id_funcion = _id_funcion;
-	end if;
+    IF FOUND THEN
+        IF butaca_estado IN ('ocupada', 'comprada') OR
+           (butaca_estado = 'reservada' AND cliente_actual != _id_cliente) THEN
+            INSERT INTO error (
+                operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,
+                nro_fila, nro_butaca, id_cliente, f_error, motivo
+            ) VALUES (
+                'compra de butaca', _id_sala, NOW(), NULL, _id_funcion,
+                _fila, _butaca, _id_cliente, NOW(), 'butaca ocupada por otre cliente'
+            );
+            RETURN FALSE;
+        END IF;
 
-	return true;
+        -- Actualizar estado a comprada si es del mismo cliente o estaba anulada
+        UPDATE butaca_por_funcion
+        SET estado = 'comprada', id_cliente = _id_cliente
+        WHERE id_funcion = _id_funcion AND nro_fila = _fila AND nro_butaca = _butaca;
+    ELSE
+        -- Insertar nueva butaca como comprada y descontar una disponible
+        INSERT INTO butaca_por_funcion (
+            id_funcion, nro_fila, nro_butaca, id_cliente, estado
+        ) VALUES (
+            _id_funcion, _fila, _butaca, _id_cliente, 'comprada'
+        );
 
-end;
+        UPDATE funcion
+        SET butacas_disponibles = butacas_disponibles - 1
+        WHERE id_funcion = _id_funcion;
+    END IF;
+
+    RETURN TRUE;
+END;
 $$ LANGUAGE plpgsql;
+
+
+
+
 
 

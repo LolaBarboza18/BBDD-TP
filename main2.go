@@ -11,19 +11,6 @@ import (
 	"time"
 )
 
-func cargarEnBoltDB() {
-	db, err := bolt.Open("barboza_kidjekouchian_oviedo_db1_boltdb", 0600, nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer db.Close()
-	
-	// func publica de mainBoltDb.go
-	CargarDatosEnBoltDB(db)
-
-	fmt.Println("✓ Datos cargados en BoltDB")
-}
-
 var opciones = []string{
 	"Crear base de datos",
 	"Crear tablas",
@@ -212,6 +199,19 @@ func cargarDatos(db *sql.DB) {
     fmt.Println("✔ Datos cargados")
 }
 
+func cargarEnBoltDB() {
+	db, err := bolt.Open("barboza_kidjekouchian_oviedo_db1_boltdb", 0600, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	
+	// func publica de mainBoltDb.go
+	CargarDatosEnBoltDB(db)
+
+	fmt.Println("✓ Datos cargados en BoltDB")
+}
+
 func crearProceduresYTriggers(db *sql.DB) {
     ejecutarScriptDesdeArchivo(db, "sp/apertura_de_funcion.sql")
     ejecutarScriptDesdeArchivo(db, "sp/reserva_de_butaca.sql")
@@ -246,11 +246,11 @@ func iniciarPruebas(db *sql.DB) {
 	ejecutarPrueba(db, "sql/reservar_butaca1.sql","bool")
 	ejecutarPrueba(db, "sql/reservar_butaca2.sql","bool")
 	ejecutarPrueba(db, "sql/reservar_butaca3.sql","bool")
-	//ejecutarPrueba(db, "sql/comprar_butaca1.sql","bool")
-	//ejecutarPrueba(db, "sql/comprar_butaca2.sql","bool")
-	//ejecutarPrueba(db, "sql/comprar_butaca3.sql","bool")
-	//ejecutarPrueba(db, "sql/comprar_butaca4.sql","bool")
-	//ejecutarPrueba(db, "sql/comprar_butaca5.sql","bool")
+	ejecutarPrueba(db, "sql/comprar_butaca1.sql","bool")
+	ejecutarPrueba(db, "sql/comprar_butaca2.sql","bool")
+	ejecutarPrueba(db, "sql/comprar_butaca3.sql","bool")
+	ejecutarPrueba(db, "sql/comprar_butaca4.sql","bool")
+	ejecutarPrueba(db, "sql/comprar_butaca5.sql","bool")
 	
 	fmt.Println("✓ Pruebas ejecutadas")
 }
