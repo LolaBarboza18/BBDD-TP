@@ -213,91 +213,80 @@ func cargarDatos(db *sql.DB) {
 }
 
 func crearProceduresYTriggers(db *sql.DB) {
-	script1, err := leerScript("sp/apertura_de_funcion.sql")
+    ejecutarScriptDesdeArchivo(db, "sp/apertura_de_funcion.sql")
+    ejecutarScriptDesdeArchivo(db, "sp/reserva_de_butaca.sql")
+    ejecutarScriptDesdeArchivo(db, "sp/compra_de_butaca.sql")
+    ejecutarScriptDesdeArchivo(db, "sp/envio_email_sp.sql")
+    ejecutarScriptDesdeArchivo(db, "triggers/envio_email_tr.sql")
+
+    fmt.Println("✓ Stored Procedures y Triggers creados")
+}
+
+func ejecutarScriptDesdeArchivo(db *sql.DB, path string) {
+    script, err := leerScript(path)
     if err != nil {
-        log.Fatal(err)
-    }
-    err = ejecutarScript(db, script1)
-    if err != nil {
-        log.Fatal(err)
-    }
-    
-    
-    script2, err := leerScript("sp/reserva_de_butaca.sql")
-    if err != nil {
-        log.Fatal(err)
-    }
-    err = ejecutarScript(db, script2)
-    if err != nil {
-        log.Fatal(err)
+        log.Fatalf("Error leyendo el script %s: %v", path, err)
     }
 
-	script3, err := leerScript("sp/compra_de_butaca.sql")
+    err = ejecutarScript(db, script)
     if err != nil {
-        log.Fatal(err)
-    }
-    err = ejecutarScript(db, script3)
-    if err != nil {
-        log.Fatal(err)
+        log.Fatalf("Error ejecutando el script %s: %v", path, err)
     }
 
-	script4, err := leerScript("sp/envio_email_sp.sql")
-    if err != nil {
-        log.Fatal(err)
-    }
-    err = ejecutarScript(db, script4)
-    if err != nil {
-        log.Fatal(err)
-    }
-
-	script5, err := leerScript("triggers/envio_email_tr.sql")
-    if err != nil {
-        log.Fatal(err)
-    }
-    err = ejecutarScript(db, script5)
-    if err != nil {
-        log.Fatal(err)
-    }
-
-	fmt.Println("✓ Stored Procedures y Triggers creados")
+    fmt.Printf("✓ Ejecutado: %s\n", path)
 }
 
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("→ Ejecutando pruebas...")
 	// devuelven un numero
-	//ejecutarPrueba(db, "sql/nueva_funcion1.sql")
-	//ejecutarPrueba(db, "sql/nueva_funcion2.sql")
-	//ejecutarPrueba(db, "sql/nueva_funcion3.sql")
+	//ejecutarPrueba(db, "sql/nueva_funcion1.sql","int")
+	//ejecutarPrueba(db, "sql/nueva_funcion2.sql","int")
+	//ejecutarPrueba(db, "sql/nueva_funcion3.sql","int")
 	//devuelven un boolean
-	ejecutarPrueba(db, "sql/reservar_butaca1.sql")
-	ejecutarPrueba(db, "sql/reservar_butaca2.sql")
-	ejecutarPrueba(db, "sql/reservar_butaca3.sql")
-	//ejecutarPrueba(db, "sql/comprar_butaca1.sql")
-	//ejecutarPrueba(db, "sql/comprar_butaca2.sql")
-	//ejecutarPrueba(db, "sql/comprar_butaca3.sql")
-	//ejecutarPrueba(db, "sql/comprar_butaca4.sql")
-	//ejecutarPrueba(db, "sql/comprar_butaca5.sql")
+	ejecutarPrueba(db, "sql/reservar_butaca1.sql","bool")
+	ejecutarPrueba(db, "sql/reservar_butaca2.sql","bool")
+	ejecutarPrueba(db, "sql/reservar_butaca3.sql","bool")
+	//ejecutarPrueba(db, "sql/comprar_butaca1.sql","bool")
+	//ejecutarPrueba(db, "sql/comprar_butaca2.sql","bool")
+	//ejecutarPrueba(db, "sql/comprar_butaca3.sql","bool")
+	//ejecutarPrueba(db, "sql/comprar_butaca4.sql","bool")
+	//ejecutarPrueba(db, "sql/comprar_butaca5.sql","bool")
 	
 	fmt.Println("✓ Pruebas ejecutadas")
 }
 
-func ejecutarPrueba(db *sql.DB, path string) {	
+func ejecutarPrueba(db *sql.DB, path string, tipo string) {
 	query, err := leerScript(path)
 	if err != nil {
 		log.Fatalf("Error al leer el script %s: %v", path, err)
 	}
 
-	var resultado bool
-	err = db.QueryRow(query).Scan(&resultado)
-	if err != nil {
-		log.Fatalf("Error al ejecutar el script %s: %v", path, err)
+	switch tipo {
+	case "bool":
+		var resultado bool
+		err = db.QueryRow(query).Scan(&resultado)
+		if err != nil {
+			log.Fatalf("Error al ejecutar %s: %v", path, err)
+		}
+		if resultado {
+			fmt.Printf("%s: operación realizada correctamente.\n", path)
+		} else {
+			fmt.Printf("%s: operación NO realizada.\n", path)
+		}
+	case "int":
+		var resultado int
+		err = db.QueryRow(query).Scan(&resultado)
+		if err != nil {
+			log.Fatalf("Error al ejecutar %s: %v", path, err)
+		}
+		if resultado > 0 {
+			fmt.Printf("%s: operación realizada con id = %d\n", path, resultado)
+		} else {
+			fmt.Printf("%s: operación NO realizada (valor devuelto: %d)\n", path, resultado)
+		}
+	default:
+		log.Fatalf("Tipo de resultado no soportado: %s", tipo)
 	}
-
-	//if resultado {
-	//	fmt.Printf("%s: operación realizada correctamente.\n", path)
-	//} else {
-	//	fmt.Printf("%s: operación NO realizada.\n", path)
-	//}
 }
 
 
