@@ -1,9 +1,3 @@
-SELECT reservar_butaca(
-id_funcion, 
-nro_fila, 
-nro_butaca, 
-id_cliente)
+SELECT apertura_de_funcion(id_sala, f_inicio_funcion, id_pelicula)
 FROM datos_de_prueba
-WHERE id_orden = 5;
-
---la funcion espera un registro
+WHERE id_orden=1;

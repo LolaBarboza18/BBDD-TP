@@ -1,77 +1,88 @@
-CREATE OR REPLACE FUNCTION apertura_de_funcion(_id_sala int, _fecha_inicio date, _hora_inicio time, _id_pelicula int) returns int as $$
+CREATE OR REPLACE FUNCTION apertura_de_funcion(
+    _id_sala INT,
+    _f_inicio TIMESTAMP,
+    _id_pelicula INT
+) RETURNS INT AS $$
 DECLARE
-_id_funcion int;
-_duracion int;
-_capacidad int;
-_formato_peli char(10);
-_formato_sala char(10);
-_fechahora_inicio timestamp;
-_fechahora_fin timestamp;
-_fechahora_actual timestamp;
-existe_funcion bool;
-existe_pelicula bool;
-fechahora_valida bool;
-
+    _duracion INTERVAL;
+    _formato_sala CHAR(10);
+    _formato_pelicula CHAR(10);
+    _capacidad INT;
+    _fecha_fin DATE;
+    _hora_fin TIME;
+    _fechahora_fin TIMESTAMP;
+    _fechahora_actual TIMESTAMP := CURRENT_TIMESTAMP;
+    _id_funcion INT;
+    solapa BOOLEAN;
+    _fechahora_inicio_local TIMESTAMP := _f_inicio;  -- Variable local para la fecha y hora de inicio
 BEGIN
-	select exists(select 1 from sala_cine where id_sala = _id_sala) into existe_funcion;
-	
-	if not existe_funcion then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-		values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'sala de cine no válida');
-		RETURN -1;
-	end if;
+    -- Validar existencia de sala
+    IF NOT EXISTS (SELECT 1 FROM sala_cine WHERE id_sala = _id_sala) THEN
+        INSERT INTO error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, f_error, motivo)
+        VALUES ('apertura de funcion', _id_sala, _f_inicio, _id_pelicula, NULL, NOW(), 'id de sala no válido');
+        RETURN -1;
+    END IF;
 
-	select exists (select 1 from pelicula where id_pelicula = _id_pelicula) into existe_pelicula;
-	
-	if not existe_pelicula then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'id de película no válido');
-		RETURN -1;
-	end if;
+    -- Validar existencia de película
+    IF NOT EXISTS (SELECT 1 FROM pelicula WHERE id_pelicula = _id_pelicula) THEN
+        INSERT INTO error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, f_error, motivo)
+        VALUES ('apertura de funcion', _id_sala, _f_inicio, _id_pelicula, NULL, NOW(), 'id de película no válido');
+        RETURN -1;
+    END IF;
 
-	select duracion, formato into _duracion, _formato_peli
-    from pelicula where id_pelicula = _id_pelicula;
+    -- Validar que la función sea futura
+    IF _fechahora_inicio_local <= _fechahora_actual THEN
+        INSERT INTO error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, f_error, motivo)
+        VALUES ('apertura de funcion', _id_sala, _f_inicio, _id_pelicula, NULL, NOW(), 'no se permite abrir una nueva función con retroactividad');
+        RETURN -1;
+    END IF;
 
-    select formato, capacidad into _formato_sala, _capacidad
-    from sala_cine where id_sala = _id_sala;
+    -- Obtener datos de sala y película
+    SELECT formato, capacidad_total INTO _formato_sala, _capacidad
+    FROM sala_cine WHERE id_sala = _id_sala;
 
-	if _formato_sala != _formato_peli then
-		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'sala no habilitada para el formato de la película');
-		RETURN -1;
-    end if;
+    SELECT formato, duracion INTO _formato_pelicula, _duracion
+    FROM pelicula WHERE id_pelicula = _id_pelicula;
 
-	_fechahora_inicio := _fecha_inicio + _hora_inicio;
-	_fechahora_actual := CURRENT_TIMESTAMP;
+    -- Validar formatos compatibles
+    IF _formato_sala != _formato_pelicula THEN
+        INSERT INTO error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, f_error, motivo)
+        VALUES ('apertura de funcion', _id_sala, _f_inicio, _id_pelicula, NULL, NOW(), 'sala no habilitada para el formato de la película');
+        RETURN -1;
+    END IF;
 
-	if _fechahora_inicio <= _fechahora_actual then
-		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'no se permite abrir una nueva función con retroactividad');
-		RETURN -1;
-	end if;
+    -- Calcular fecha y hora de fin
+    _fechahora_fin := _fechahora_inicio_local + _duracion;
+    _fecha_fin := _fechahora_fin::DATE;
+    _hora_fin := _fechahora_fin::TIME;
 
-	_fechahora_fin := _fechahora_inicio + (_duracion || ' minutes')::interval;
+    -- Validar solapamientos
+    SELECT EXISTS (
+        SELECT 1
+        FROM funcion
+        WHERE id_sala = _id_sala
+        AND (_fechahora_inicio_local, _fechahora_fin) OVERLAPS ((fecha_inicio + hora_inicio)::timestamp, (fecha_fin + hora_fin)::timestamp)
+    ) INTO solapa;
 
-	select exists(select 1 from funcion where id_sala = _id_sala and
-		((fecha_inicio + hora_inicio between _fechahora_inicio and _fechahora_fin) or (fecha_fin + hora_fin between _fechahora_inicio and _fechahora_fin) or (_fechahora_inicio between fecha_inicio + hora_inicio and fecha_fin + hora_fin))) into fechahora_valida;
-	if not fechahora_valida then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('apertura de funcion', NULL, NOW(), NULL, _id_funcion, NULL, NULL, NULL, NOW(), 'no se permite solapar funciones en una sala');
-		RETURN -1;
-	end if;
+    IF solapa THEN
+        INSERT INTO error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, f_error, motivo)
+        VALUES ('apertura de funcion', _id_sala, _f_inicio, _id_pelicula, NULL, NOW(), 'no se permite solapar funciones en una sala');
+        RETURN -1;
+    END IF;
 
--- si las validaciones pasan correctamente, entonces...
+    -- Insertar función
+    INSERT INTO funcion(id_sala, fecha_inicio, hora_inicio, fecha_fin, hora_fin, id_pelicula, butacas_disponibles)
+    VALUES (
+        _id_sala,
+        _fechahora_inicio_local::DATE,
+        _fechahora_inicio_local::TIME,
+        _fecha_fin,
+        _hora_fin,
+        _id_pelicula,
+        _capacidad
+    )
+    RETURNING id_funcion INTO _id_funcion;
 
-INSERT INTO funcion(id_sala, fecha_inicio, hora_inicio, fecha_fin, hora_fin, id_pelicula, butacas_disponibles)
-VALUES (
-	_id_sala,
-	_fecha_inicio,
-	_hora_inicio,
-	(_fechahora_fin)::date,
-	(_fechahora_fin)::time,
-	_id_pelicula,
-	_capacidad
-)
-RETURNING id_funcion INTO _id_funcion;
-
-RETURN _id_funcion;
-
+    RETURN _id_funcion;
 END;
 $$ LANGUAGE plpgsql;

@@ -239,9 +239,9 @@ func ejecutarScriptDesdeArchivo(db *sql.DB, path string) {
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("→ Ejecutando pruebas...")
 	// devuelven un numero
-	//ejecutarPrueba(db, "sql/nueva_funcion1.sql","int")
-	//ejecutarPrueba(db, "sql/nueva_funcion2.sql","int")
-	//ejecutarPrueba(db, "sql/nueva_funcion3.sql","int")
+	ejecutarPrueba(db, "sql/nueva_funcion1.sql","int")
+	ejecutarPrueba(db, "sql/nueva_funcion2.sql","int")
+	ejecutarPrueba(db, "sql/nueva_funcion3.sql","int")
 	//devuelven un boolean
 	ejecutarPrueba(db, "sql/reservar_butaca1.sql","bool")
 	ejecutarPrueba(db, "sql/reservar_butaca2.sql","bool")
