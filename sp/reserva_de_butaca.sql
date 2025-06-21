@@ -1,5 +1,4 @@
 
-
 create or replace function reservar_butaca(_id_funcion int,_nro_fila int, _nro_butaca int,_id_cliente int) returns boolean as $$
 
 DECLARE
@@ -11,8 +10,7 @@ DECLARE
     existe_funcion bool;
     existe_cliente bool;
 
-BEGIN
-          
+BEGIN          
      --Valida que el id de "función" exista        
 	select exists (select 1 from funcion where id_funcion = _id_funcion) into existe_funcion;
 		if not existe_funcion then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,nro_fila, nro_butaca, id_cliente, f_error, motivo )
@@ -48,16 +46,13 @@ BEGIN
     -- carga en v_estado_existente el estado de la butaca para luego validar
     select estado into v_estado_existente from butaca_por_funcion where id_funcion = _id_funcion and nro_fila = _nro_fila and nro_butaca = _nro_butaca;
 
-    if found and v_estado_existente in ('reservada', 'comprada') then
-        insert into error(operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
-        values ('reserva butaca', v_id_sala, now(), null, _id_funcion, _nro_fila, _nro_butaca, _id_cliente, now(), 'butaca no disponible para la función');
-        return false;
-    end if;
-
-    -- Pasaron las validaciones, reservar butaca: actualizo la butaca (si estaba anulada) o inserto - found se refiere a la consulta anterior al if
-    if found then update butaca_por_funcion set id_cliente = _id_cliente, estado = 'reservada' where id_funcion = _id_funcion and nro_fila = _nro_fila and nro_butaca = _nro_butaca;
+	-- Si está anulada o no, igual actualizo el id_cliente y estado
+    if found then update butaca_por_funcion set id_cliente = _id_cliente,estado = 'reservada'
+        where id_funcion = _id_funcion and nro_fila = _nro_fila and nro_butaca = _nro_butaca;
     else
+        -- No existe la butaca, la inserto
         insert into butaca_por_funcion(id_funcion, nro_fila, nro_butaca, id_cliente, estado)
+        overriding system value
         values (_id_funcion, _nro_fila, _nro_butaca, _id_cliente, 'reservada');
     end if;
 
@@ -67,6 +62,8 @@ BEGIN
     return true;
 END;
 $$ language plpgsql;
+
+
 
 
 
