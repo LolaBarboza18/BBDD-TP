@@ -1,8 +1,4 @@
-CREATE OR REPLACE FUNCTION apertura_de_funcion(
-    _id_sala INT,
-    _f_inicio TIMESTAMP,
-    _id_pelicula INT
-) RETURNS INT AS $$
+CREATE OR REPLACE FUNCTION apertura_de_funcion(_id_sala INT, _f_inicio TIMESTAMP, _id_pelicula INT) RETURNS INT AS $$
 DECLARE
     _duracion INTERVAL;
     _formato_sala CHAR(10);
@@ -70,7 +66,7 @@ BEGIN
         RETURN -1;
     END IF;
 
-    -- Insertar función
+    -- Si estatodo bien se inserta
     INSERT INTO funcion(id_sala, fecha_inicio, hora_inicio, fecha_fin, hora_fin, id_pelicula, butacas_disponibles)
     VALUES (
         _id_sala,

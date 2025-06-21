@@ -13,7 +13,9 @@ DECLARE
 BEGIN          
      --Valida que el id de "función" exista        
 	select exists (select 1 from funcion where id_funcion = _id_funcion) into existe_funcion;
-		if not existe_funcion then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,nro_fila, nro_butaca, id_cliente, f_error, motivo )
+		if not existe_funcion then 
+		RAISE NOTICE 'id de función no válido';
+		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,nro_fila, nro_butaca, id_cliente, f_error, motivo )
 		values ('reserva butaca', null, now(), null, _id_funcion, _nro_fila, _nro_butaca, _id_cliente, now(), 'id de función no válido');
 		return false;
 	end if;
@@ -24,7 +26,9 @@ BEGIN
 
     -- Valida que el cliente exista   
     select exists (select 1 from cliente where id_cliente = _id_cliente) into existe_cliente;
-        if not existe_cliente then insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,nro_fila, nro_butaca, id_cliente, f_error, motivo)
+        if not existe_cliente then 
+        RAISE NOTICE 'id de cliente no válido';
+        insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,nro_fila, nro_butaca, id_cliente, f_error, motivo)
         values ('reserva butaca', v_id_sala, now(), null, _id_funcion,_nro_fila, _nro_butaca, _id_cliente, now(), 'id de cliente no válido');
         return false;
     end if;
@@ -38,6 +42,7 @@ BEGIN
 
     -- Valida que la función tenga butacas disponibles
     if v_butacas_disponibles <= 0 then
+		RAISE NOTICE 'sala completa para la función';
         insert into error(operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
         values ('reserva butaca', v_id_sala, now(), null, _id_funcion, _nro_fila, _nro_butaca, _id_cliente, now(), 'sala completa para la función');
         return false;

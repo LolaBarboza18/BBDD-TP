@@ -1,9 +1,4 @@
-CREATE OR REPLACE FUNCTION comprar_butaca(
-    _id_funcion INT,
-    _id_cliente INT,
-    _fila INT,
-    _butaca INT
-) RETURNS BOOLEAN AS $$
+CREATE OR REPLACE FUNCTION comprar_butaca(_id_funcion INT, _id_cliente INT, _fila INT, _butaca INT) RETURNS BOOLEAN AS $$
 DECLARE
     _id_sala INT;
     filas_max INT;
@@ -12,11 +7,10 @@ DECLARE
     cliente_actual INT;
 BEGIN
     -- Validar existencia de la función
-    -- Primero consulta
     SELECT id_sala INTO _id_sala FROM funcion WHERE id_funcion = _id_funcion;
 
-    -- si no existe se crea
     IF NOT FOUND THEN
+        RAISE NOTICE 'id de función no válido';
         INSERT INTO error (
             operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,
             nro_fila, nro_butaca, id_cliente, f_error, motivo
@@ -27,11 +21,12 @@ BEGIN
         RETURN FALSE;
     END IF;
 
-    -- Validar rangos de fila y butaca para la sala
+    -- Validar rangos de fila y butaca
     SELECT nro_filas, nro_butacas_por_fila INTO filas_max, butacas_max
     FROM sala_cine WHERE id_sala = _id_sala;
 
     IF _fila < 1 OR _fila > filas_max OR _butaca < 1 OR _butaca > butacas_max THEN
+        RAISE NOTICE 'número de fila o butaca inválido';
         INSERT INTO error (
             operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,
             nro_fila, nro_butaca, id_cliente, f_error, motivo
@@ -50,6 +45,7 @@ BEGIN
     IF FOUND THEN
         IF butaca_estado IN ('ocupada', 'comprada') OR
            (butaca_estado = 'reservada' AND cliente_actual != _id_cliente) THEN
+            RAISE NOTICE 'butaca ocupada por otre cliente';
             INSERT INTO error (
                 operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,
                 nro_fila, nro_butaca, id_cliente, f_error, motivo
@@ -65,13 +61,16 @@ BEGIN
         SET estado = 'comprada', id_cliente = _id_cliente
         WHERE id_funcion = _id_funcion AND nro_fila = _fila AND nro_butaca = _butaca;
     ELSE
-        -- Insertar nueva butaca como comprada y descontar una disponible
+        -- Insertar nueva butaca como comprada
         INSERT INTO butaca_por_funcion (
             id_funcion, nro_fila, nro_butaca, id_cliente, estado
-        ) VALUES (
+        )
+        OVERRIDING SYSTEM VALUE
+        VALUES (
             _id_funcion, _fila, _butaca, _id_cliente, 'comprada'
         );
 
+        -- Descontar una butaca disponible
         UPDATE funcion
         SET butacas_disponibles = butacas_disponibles - 1
         WHERE id_funcion = _id_funcion;
@@ -80,9 +79,3 @@ BEGIN
     RETURN TRUE;
 END;
 $$ LANGUAGE plpgsql;
-
-
-
-
-
-

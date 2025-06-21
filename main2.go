@@ -43,7 +43,7 @@ func crearBaseCine() {
 	
 
 	// Esperamos antes de conectarnos
-	time.Sleep(1 * time.Second)
+	//time.Sleep(1 * time.Second)
 
 	// Conectarse a la base creada
 	appDB, err := conexionCine()
@@ -269,9 +269,9 @@ func ejecutarPrueba(db *sql.DB, path string, tipo string) {
 			log.Fatalf("Error al ejecutar %s: %v", path, err)
 		}
 		if resultado {
-			fmt.Printf("%s: operación realizada correctamente.\n", path)
+			fmt.Printf("%s: operación realizada = %t\n", path, resultado)
 		} else {
-			fmt.Printf("%s: operación NO realizada.\n", path)
+			fmt.Printf("%s: operación NO realizada (valor devuelto: %t)\n", path, resultado)
 		}
 	case "int":
 		var resultado int
