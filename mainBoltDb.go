@@ -5,8 +5,6 @@ import(
 	"fmt"
 	"log"
 	bolt "go.etcd.io/bbolt"
-	//"os"
-	//"time"
 )
 
 type Cliente struct {
@@ -58,7 +56,7 @@ type Butaca_por_funcion struct{
 	Estado string
 }
 
-//cargarDatosEnBoltDB(db) es privado!!!
+	//cargarDatosEnBoltDB(db) es privado!!!
 func CargarDatosEnBoltDb(db *bolt.DB) {    
     
     cliente := []Cliente{
@@ -176,9 +174,8 @@ func procesarYGuardar[T any](nombre string, datos []T, obtenerClave func(T) []by
     }
 }
 
-
-//En BoltDB (una base de datos embebida en Go), un bucket es el equivalente a una tabla en una base de datos relacional, 
-//o a un namespace de pares clave-valor. Es una forma de agrupar datos relacionados.
+	//En BoltDB (una base de datos embebida en Go), un bucket es el equivalente a una tabla en una base de datos relacional, 
+	//o a un namespace de pares clave-valor. Es una forma de agrupar datos relacionados.
 
   //crea o escribe el bucket
 func CreateUpdate(db *bolt.DB, bucketName string, key []byte, val []byte) error {
@@ -204,8 +201,7 @@ func CreateUpdate(db *bolt.DB, bucketName string, key []byte, val []byte) error 
     return nil
 }
 
-
-//lee el bucket
+	//lee el bucket
 func ReadUnique(db *bolt.DB, bucketName string, key []byte) ([]byte, error) {
     var buf []byte
 
@@ -218,67 +214,3 @@ func ReadUnique(db *bolt.DB, bucketName string, key []byte) ([]byte, error) {
 
     return buf, err
 }
-
-//func mostrarMenu() {
-//	fmt.Println("\n### Menú ###")
-//	for i, opcion := range opciones {
-//		if i == len(opciones)-1 {
-//			fmt.Printf("0 %s\n", opcion)
-//		} else {
-//			fmt.Printf("%d %s\n", i+1, opcion)
-//		}
-//	}
-//}
-
-//func limpiarPantalla() {
-//	fmt.Print("\033[H\033[2J")
-//}
-
-
-//var opciones = []string{		
-//	"Cargar datos en BoltDB",	
-//	"Salir",
-//}
-
-//func main(){
-//		limpiarPantalla() 
-//		
-//
-//	for {
-//		mostrarMenu()
-//       		 var opcion int
-//    		 fmt.Print("opción> ")
-//    		  _, err := fmt.Scanln(&opcion)
-
-//    		    if err != nil {
-//          			  fmt.Println("Entrada inválida. Ingresá un número.")
-//            		  continue
-//	   }
-	   
-//	   limpiarPantalla()
-	   
-
-//		switch opcion {				
-//		case 1:
-//		eliminarBase(db)
-//		cargarDatosEnBoltDB(db)
-//		case 0:
-//			salir(0)
-//		default:
-//			fmt.Println("Opción no válida.")
-//		}
-//	}
-	
-	
-//}
-
-//func salir(){
-//	fmt.Println("Saliendo del sistema...")
-//	os.Exit(0)
-//}
-
-//func eliminarBase(db *bolt.DB){
-//	db.Close()
-//	os.Remove("barboza_kidjekouchian_oviedo_db1_boltdb")					
-//}
-
