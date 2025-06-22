@@ -58,6 +58,14 @@ Todo el desarrollo lo hicimos dentro de una máquina virtual usando _Oracle Virt
 
 Para programar la lógica del sistema usamos el lenguaje *Go*. Esta fue la parte "visible" para el usuario, aunque no tuviera una interfaz gráfica. La app en Go corre desde la terminal y nos permite conectarnos a *PostgreSQL* o *BoltDB*, cargar datos, ejecutar queries y hasta correr transacciones y/o triggers. Go fue ideal porque tiene buen soporte para trabajar con bases de datos y JSON, y es rápido y sencillo de compilar y ejecutar.
 
+La organización, diseño y organización de los *Stored Procedures y Triggers* desarrollados implicó un análisis inicial del problema a resolver con cada uno de ellos. En este identificamos, según la redacción de la consigna, cual problema en concreto precisaba ser resuelto en un Stored Procedure, teniendo en cuenta que estos son llamados explícitamente y retornan un valor, convirtiéndolos en una *función*, mientras que los Triggers son ejecutados implícitamente y presentan un uso automatizado.
+
+*Apertura de función* es el primer Stored Procedure creado, que recibe por parámetro el ID de la sala, el de la película en cuestión, la fecha de inicio y retorna el ID de la función creada con estos datos luego de pasar ciertas validaciones de concordancia. Además, inserta la nueva función en la tabla de funciones con todos los datos precisados. 
+
+Luego, *Reserva de butaca* y *Compra de butaca* también los pensamos como Stored Procedures, y ambos reciben por parámetros los mismos datos: el ID del cliente, el número de fila, el de butaca y el ID de la función. Luego de pasar ciertas validaciones, cada Script se encarga de reservar o comprar una butaca respectivamente, cambiando el estado de esta en la tabla de butacas por función. Ambas devuelven True si la transacción fue exitosa, o False en caso contrario.
+
+*Envio de email*, a diferencia de las otras consignas, fue desarrollado como un Trigger que llama a otra función Stored Procedure cuando es activado tras haberse ingresado una nueva actualización en la tabla de butacas por función. Ejecuta una función que genera el mail a ser enviado con los datos del cliente, la función que verá y el formato de escritura del email, y lo devuelve luego de insertar una entrada en la tabla de envio de emails. 
+
 Los archivos *JSON* fueron fundamentales para levantar los datos iniciales provistos por los profesores (como salas, peliculas, usuarios). Usamos Go para leer esos archivos, convertir la info en estructuras internas y luego insertarlas tanto en PostgreSQL como en BoltDB, según el caso.
 *BoltDB* fue la base de datos _NoSQL_ que usamos a modo de comparación. A diferencia de PostgreSQL, BoltDB guarda los datos en un archivo binario y no requiere un servidor corriendo. Su estructura es más simple, sin relaciones ni transacciones complejas, pero es rápida para operaciones sencillas. Compararla con PostgreSQL nos permitió ver bien las ventajas de cada una según el contexto.
 
