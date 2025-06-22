@@ -35,18 +35,15 @@ func crearBaseCine() {
 
     fmt.Println("⧗ Esperar…")
 
-	// Borrar y crear base
+	// Primero borramos base
 	borrarBase(adminDB)
 	fmt.Println("⧗ Esperar…")
 
 	// Esperamos a la base se haya liberado
+	//Creamos base
 	time.Sleep(1 * time.Second)
 	crearBase(adminDB)
 	
-
-	// Esperamos antes de conectarnos
-	//time.Sleep(1 * time.Second)
-
 	// Conectarse a la base creada
 	appDB, err := conexionCine()
 	if err != nil {
@@ -128,7 +125,7 @@ func mostrarMenu() {
 func limpiarPantalla() {
 	fmt.Print("\033[H\033[2J")
 }
-
+               //puntero a la base de datos de barb       
 func crearBase(db *sql.DB) {
 	script, err := leerScript("sql-menu/crear_base.sql")
 	if err != nil {
@@ -259,7 +256,7 @@ func iniciarPruebas(db *sql.DB) {
 	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca4.sql","bool")
 	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca5.sql","bool")
 	
-	configs, err := leerConfig("sql-pruebas/pruebas.json")
+	configs, err := leerConfig("json/pruebas.json")
 	if err != nil {
 		log.Fatalf("No se pudo leer el archivo de configuración: %v", err)
 	}

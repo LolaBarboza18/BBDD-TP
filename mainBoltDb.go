@@ -129,6 +129,9 @@ func CargarDatosEnBoltDb(db *bolt.DB) {
     procesarYGuardar("Clientes: ", cliente,
         func(c Cliente) []byte { return []byte(fmt.Sprintf("%d", c.Id_cliente)) },
         db, "clientes")
+        //Lo convierte en []byte porque BoltDB exige que tanto 
+        //las claves como los valores sean slices de bytes ([]byte).
+        //Retorna ese slice de bytes como clave.
 
     procesarYGuardar("Sala_cine: ", sala_cine,
         func(s Sala_cine) []byte { return []byte(fmt.Sprintf("%d", s.Id_sala)) },
@@ -144,14 +147,16 @@ func CargarDatosEnBoltDb(db *bolt.DB) {
 
     procesarYGuardar("Butaca_por_funcion: ", butaca_por_funcion,
         func(b Butaca_por_funcion) []byte {
-            // Podés hacer una clave compuesta para evitar colisiones
             return []byte(fmt.Sprintf("%d-%d-%d", b.Id_funcion, b.Nro_fila, b.Nro_butaca))
         },
         db, "butaca_por_funcion")
    
 }
 
-
+//nombre de la tabla
+//[]T lista de structs
+//Determina la clave única bajo la cual se guardará cada item en el bucket.
+//Es el nombre del bucket (como una tabla) donde se guardarán los datos.
 func procesarYGuardar[T any](nombre string, datos []T, obtenerClave func(T) []byte, db *bolt.DB, bucket string) {
     fmt.Printf("%s:\n", nombre)
 
