@@ -5,10 +5,9 @@ import(
 	"fmt"
 	"log"
 	bolt "go.etcd.io/bbolt"
-	//"os"
-	//"time"
 )
 
+//clase sin metodos -> interfaz/objeto
 type Cliente struct {
 	Id_cliente int
 	Nombre string
@@ -129,6 +128,7 @@ func CargarDatosEnBoltDb(db *bolt.DB) {
     procesarYGuardar("Clientes: ", cliente,
         func(c Cliente) []byte { return []byte(fmt.Sprintf("%d", c.Id_cliente)) },
         db, "clientes")
+        //Esta es la función obtenerClave, pasada como parámetro.
         //Lo convierte en []byte porque BoltDB exige que tanto 
         //las claves como los valores sean slices de bytes ([]byte).
         //Retorna ese slice de bytes como clave.
@@ -155,7 +155,7 @@ func CargarDatosEnBoltDb(db *bolt.DB) {
 
 //nombre de la tabla
 //[]T lista de structs
-//Determina la clave única bajo la cual se guardará cada item en el bucket.
+//Determina la clave única bajo la cual se guardará cada item en el bucket - obtenerClave(item) es una funcion lambda
 //Es el nombre del bucket (como una tabla) donde se guardarán los datos.
 func procesarYGuardar[T any](nombre string, datos []T, obtenerClave func(T) []byte, db *bolt.DB, bucket string) {
     fmt.Printf("%s:\n", nombre)
@@ -182,8 +182,7 @@ func procesarYGuardar[T any](nombre string, datos []T, obtenerClave func(T) []by
 }
 
 
-//En BoltDB (una base de datos embebida en Go), un bucket es el equivalente a una tabla en una base de datos relacional, 
-//o a un namespace de pares clave-valor. Es una forma de agrupar datos relacionados.
+//En BoltDB (una base de datos embebida en Go), un bucket es el equivalente a una tabla en una base de datos relacional
 
   //crea o escribe el bucket
 func CreateUpdate(db *bolt.DB, bucketName string, key []byte, val []byte) error {
@@ -210,80 +209,5 @@ func CreateUpdate(db *bolt.DB, bucketName string, key []byte, val []byte) error 
 }
 
 
-//lee el bucket
-func ReadUnique(db *bolt.DB, bucketName string, key []byte) ([]byte, error) {
-    var buf []byte
 
-    // abre una transacción de lectura
-    err := db.View(func(tx *bolt.Tx) error {
-        b := tx.Bucket([]byte(bucketName))
-        buf = b.Get(key)
-        return nil
-    })
-
-    return buf, err
-}
-
-//func mostrarMenu() {
-//	fmt.Println("\n### Menú ###")
-//	for i, opcion := range opciones {
-//		if i == len(opciones)-1 {
-//			fmt.Printf("0 %s\n", opcion)
-//		} else {
-//			fmt.Printf("%d %s\n", i+1, opcion)
-//		}
-//	}
-//}
-
-//func limpiarPantalla() {
-//	fmt.Print("\033[H\033[2J")
-//}
-
-
-//var opciones = []string{		
-//	"Cargar datos en BoltDB",	
-//	"Salir",
-//}
-
-//func main(){
-//		limpiarPantalla() 
-//		
-//
-//	for {
-//		mostrarMenu()
-//       		 var opcion int
-//    		 fmt.Print("opción> ")
-//    		  _, err := fmt.Scanln(&opcion)
-
-//    		    if err != nil {
-//          			  fmt.Println("Entrada inválida. Ingresá un número.")
-//            		  continue
-//	   }
-	   
-//	   limpiarPantalla()
-	   
-
-//		switch opcion {				
-//		case 1:
-//		eliminarBase(db)
-//		cargarDatosEnBoltDB(db)
-//		case 0:
-//			salir(0)
-//		default:
-//			fmt.Println("Opción no válida.")
-//		}
-//	}
-	
-	
-//}
-
-//func salir(){
-//	fmt.Println("Saliendo del sistema...")
-//	os.Exit(0)
-//}
-
-//func eliminarBase(db *bolt.DB){
-//	db.Close()
-//	os.Remove("barboza_kidjekouchian_oviedo_db1_boltdb")					
-//}
 

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	bolt "go.etcd.io/bbolt"
-	//"encoding/json"
 	_ "github.com/lib/pq"
 	"log"
 	"os"
@@ -237,24 +236,11 @@ func ejecutarScriptDesdeArchivo(db *sql.DB, path string) {
 
 type PruebaConfig struct {
 	Archivo string `json:"archivo"`
-	Tipo string `json:"tipo"`
+	Tipo string `json:"tipo"` //bool - int
 }
 
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("→ Ejecutando pruebas...")
-	// devuelven un numero
-	//ejecutarPrueba(db, "sql-pruebas/nueva_funcion1.sql","int")
-	//ejecutarPrueba(db, "sql-pruebas/nueva_funcion2.sql","int")
-	//ejecutarPrueba(db, "sql-pruebas/nueva_funcion3.sql","int")
-	//devuelven un boolean
-	//ejecutarPrueba(db, "sql-pruebas/reservar_butaca1.sql","bool")
-	//ejecutarPrueba(db, "sql-pruebas/reservar_butaca2.sql","bool")
-	//ejecutarPrueba(db, "sql-pruebas/reservar_butaca3.sql","bool")
-	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca1.sql","bool")
-	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca2.sql","bool")
-	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca3.sql","bool")
-	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca4.sql","bool")
-	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca5.sql","bool")
 	
 	configs, err := leerConfig("json/pruebas.json")
 	if err != nil {
@@ -262,8 +248,8 @@ func iniciarPruebas(db *sql.DB) {
 	}
 	
 	for _, config := range configs {
-		path := filepath.Join("sql-pruebas", config.Archivo)
-		ejecutarPrueba(db, path, config.Tipo)
+		path := filepath.Join("sql-pruebas", config.Archivo) //ruta del archivo
+		ejecutarPrueba(db, path, config.Tipo) 
 	}
 	
 	fmt.Println("✓ Pruebas ejecutadas")
@@ -302,6 +288,7 @@ func ejecutarPrueba(db *sql.DB, path string, tipo string) {
 		} else {
 			fmt.Printf("%s: operación NO realizada (valor devuelto: %t)\n", path, resultado)
 		}
+	//apertura_de_funcion devuelve un entero
 	case "int":
 		var resultado int
 		err = db.QueryRow(query).Scan(&resultado)
