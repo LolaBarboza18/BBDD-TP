@@ -126,108 +126,59 @@ func CargarDatosEnBoltDb(db *bolt.DB) {
     {Id_funcion: 2, Nro_fila: 19, Nro_butaca: 10, Id_cliente: 1, Estado: "comprado"},
 }
     
-    fmt.Printf("Clientes:")
-    data, err := json.MarshalIndent(cliente, "", "    ")
-    if err != nil {
-        log.Fatalf("JSON marshalling failed: %s", err)
-    }
-    fmt.Printf("%s\n", data)
-    
-    
-    fmt.Printf("Sala_cine:")
-    data, err = json.MarshalIndent(sala_cine, "", "    ")
-    if err != nil {
-        log.Fatalf("JSON marshalling failed: %s", err)
-    }
-    fmt.Printf("%s\n", data)
-    
-    
-    fmt.Printf("Pelicula:")
-    data, err = json.MarshalIndent(pelicula, "", "    ")
-    if err != nil {
-        log.Fatalf("JSON marshalling failed: %s", err)
-    }
-    fmt.Printf("%s\n", data)
-    
-    
-    fmt.Printf("Funcion:")
-    data, err = json.MarshalIndent(funcion, "", "    ")
-    if err != nil {
-        log.Fatalf("JSON marshalling failed: %s", err)
-    }
-    fmt.Printf("%s\n", data)
-    
-    
-    fmt.Printf("Butaca_por_funcion:")
-    data, err = json.MarshalIndent(butaca_por_funcion, "", "    ")
-    if err != nil {
-        log.Fatalf("JSON marshalling failed: %s", err)
-    }
-    fmt.Printf("%s\n", data)
-    
-     
-    for _, cliente := range cliente {
-    data, err := json.Marshal(cliente)
-    if err != nil {
-        log.Fatalf("Error al serializar cliente: %v", err)
-    }
-    key := fmt.Sprintf("%d", cliente.Id_cliente)
-    err = CreateUpdate(db, "clientes", []byte(key), data)
-    if err != nil {
-        log.Fatalf("Error al guardar cliente: %v", err)
-    }  
-  }
-    
-     for _, sala_cine := range sala_cine {
-    data, err := json.Marshal(sala_cine)
-    if err != nil {
-        log.Fatalf("Error al serializar sala_cine: %v", err)
-    }
-    key := fmt.Sprintf("%d", sala_cine.Id_sala)
-    err = CreateUpdate(db, "sala_cines", []byte(key), data)
-    if err != nil {
-        log.Fatalf("Error al guardar sala_cines: %v", err)
-    }
-  }
-  
-  for _, pelicula := range pelicula {
-    data, err := json.Marshal(pelicula)
-    if err != nil {
-        log.Fatalf("Error al serializar pelicula: %v", err)
-    }
-    key := fmt.Sprintf("%d", pelicula.Id_pelicula)
-    err = CreateUpdate(db, "pelicula", []byte(key), data)
-    if err != nil {
-        log.Fatalf("Error al guardar pelicula: %v", err)
-    }
-  }
-  
-  for _, funcion := range funcion {
-    data, err := json.Marshal(funcion)
-    if err != nil {
-        log.Fatalf("Error al serializar funcion: %v", err)
-    }
-    key := fmt.Sprintf("%d", funcion.Id_funcion)
-    err = CreateUpdate(db, "funcion", []byte(key), data)
-    if err != nil {
-        log.Fatalf("Error al guardar funcion: %v", err)
-    }
-  }
-  
-  for _, butaca_por_funcion := range butaca_por_funcion {
-    data, err := json.Marshal(butaca_por_funcion)
-    if err != nil {
-        log.Fatalf("Error al serializar butaca_por_funcion: %v", err)
-    }
-    key := fmt.Sprintf("%d", butaca_por_funcion.Id_funcion)
-    err = CreateUpdate(db, "butaca_por_funcion", []byte(key), data)
-    if err != nil {
-        log.Fatalf("Error al guardar butaca_por_funcion: %v", err)
-    }
-  }
+    procesarYGuardar("Clientes: ", cliente,
+        func(c Cliente) []byte { return []byte(fmt.Sprintf("%d", c.Id_cliente)) },
+        db, "clientes")
+
+    procesarYGuardar("Sala_cine: ", sala_cine,
+        func(s Sala_cine) []byte { return []byte(fmt.Sprintf("%d", s.Id_sala)) },
+        db, "sala_cines")
+
+    procesarYGuardar("Pelicula: ", pelicula,
+        func(p Pelicula) []byte { return []byte(fmt.Sprintf("%d", p.Id_pelicula)) },
+        db, "pelicula")
+
+    procesarYGuardar("Funcion: ", funcion,
+        func(f Funcion) []byte { return []byte(fmt.Sprintf("%d", f.Id_funcion)) },
+        db, "funcion")
+
+    procesarYGuardar("Butaca_por_funcion: ", butaca_por_funcion,
+        func(b Butaca_por_funcion) []byte {
+            // Podés hacer una clave compuesta para evitar colisiones
+            return []byte(fmt.Sprintf("%d-%d-%d", b.Id_funcion, b.Nro_fila, b.Nro_butaca))
+        },
+        db, "butaca_por_funcion")
    
- 
 }
+
+
+func procesarYGuardar[T any](nombre string, datos []T, obtenerClave func(T) []byte, db *bolt.DB, bucket string) {
+    fmt.Printf("%s:\n", nombre)
+
+    // Imprimir todos los datos en JSON indentado
+    data, err := json.MarshalIndent(datos, "", "    ")
+    if err != nil {
+        log.Fatalf("JSON marshalling failed para %s: %s", nombre, err)
+    }
+    fmt.Println(string(data))
+
+    // Insertar en BoltDB
+    for _, item := range datos {
+        itemJSON, err := json.Marshal(item)
+        if err != nil {
+            log.Fatalf("Error al serializar %s: %v", nombre, err)
+        }
+
+        err = CreateUpdate(db, bucket, obtenerClave(item), itemJSON)
+        if err != nil {
+            log.Fatalf("Error al guardar %s: %v", nombre, err)
+        }
+    }
+}
+
+
+//En BoltDB (una base de datos embebida en Go), un bucket es el equivalente a una tabla en una base de datos relacional, 
+//o a un namespace de pares clave-valor. Es una forma de agrupar datos relacionados.
 
   //crea o escribe el bucket
 func CreateUpdate(db *bolt.DB, bucketName string, key []byte, val []byte) error {

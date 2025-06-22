@@ -14,26 +14,26 @@ BEGIN
      --Valida que el id de "función" exista        
 	select exists (select 1 from funcion where id_funcion = _id_funcion) into existe_funcion;
 		if not existe_funcion then 
-		RAISE NOTICE 'id de función no válido';
 		insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,nro_fila, nro_butaca, id_cliente, f_error, motivo )
 		values ('reserva butaca', null, now(), null, _id_funcion, _nro_fila, _nro_butaca, _id_cliente, now(), 'id de función no válido');
 		return false;
 	end if;
 	
-	-- cargo variables para usarlas mas adelante	 
-	select id_sala, butacas_disponibles into v_id_sala, v_butacas_disponibles from funcion where id_funcion = _id_funcion;	 
+	-- cargo variables id_sala, butacas_disponibles	 
+	select id_sala, butacas_disponibles into v_id_sala, v_butacas_disponibles from funcion where id_funcion = _id_funcion;	
+	
+	-- cargo variables nro_filas, nro_butacas_por_fila	  
     select nro_filas, nro_butacas_por_fila into v_nro_filas, v_nro_butacas_por_fila from sala_cine where id_sala = v_id_sala;
 
     -- Valida que el cliente exista   
     select exists (select 1 from cliente where id_cliente = _id_cliente) into existe_cliente;
         if not existe_cliente then 
-        RAISE NOTICE 'id de cliente no válido';
         insert into error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion,nro_fila, nro_butaca, id_cliente, f_error, motivo)
         values ('reserva butaca', v_id_sala, now(), null, _id_funcion,_nro_fila, _nro_butaca, _id_cliente, now(), 'id de cliente no válido');
         return false;
     end if;
 
-    -- Una vez que obtengo esos datos, valido el rango de numero de fila y numero de butaca
+    -- Con la info anterior, valido el rango de numero de fila y numero de butaca
     if _nro_fila < 1 or _nro_fila > v_nro_filas or _nro_butaca < 1 or _nro_butaca > v_nro_butacas_por_fila then
         insert into error(operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
         values ('reserva butaca', v_id_sala, now(), null, _id_funcion, _nro_fila, _nro_butaca, _id_cliente, now(), 'no existe número de fila ó butaca');
@@ -42,7 +42,6 @@ BEGIN
 
     -- Valida que la función tenga butacas disponibles
     if v_butacas_disponibles <= 0 then
-		RAISE NOTICE 'sala completa para la función';
         insert into error(operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, nro_fila, nro_butaca, id_cliente, f_error, motivo)
         values ('reserva butaca', v_id_sala, now(), null, _id_funcion, _nro_fila, _nro_butaca, _id_cliente, now(), 'sala completa para la función');
         return false;
@@ -52,6 +51,7 @@ BEGIN
     select estado into v_estado_existente from butaca_por_funcion where id_funcion = _id_funcion and nro_fila = _nro_fila and nro_butaca = _nro_butaca;
 
 	-- Si está anulada o no, igual actualizo el id_cliente y estado
+	-- despues se activa el trigger
     if found then update butaca_por_funcion set id_cliente = _id_cliente,estado = 'reservada'
         where id_funcion = _id_funcion and nro_fila = _nro_fila and nro_butaca = _nro_butaca;
     else

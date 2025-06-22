@@ -9,7 +9,7 @@ DECLARE
     _fechahora_fin TIMESTAMP;
     _fechahora_actual TIMESTAMP := CURRENT_TIMESTAMP;
     _id_funcion INT;
-    solapa BOOLEAN;
+    estaSolapado BOOLEAN;
     _fechahora_inicio_local TIMESTAMP := _f_inicio;  -- Variable local para la fecha y hora de inicio
 BEGIN
     -- Validar existencia de sala
@@ -26,17 +26,18 @@ BEGIN
         RETURN -1;
     END IF;
 
-    -- Validar que la función sea futura
+    -- Validar que la función sea despues de _fechahora_inicio_local
     IF _fechahora_inicio_local <= _fechahora_actual THEN
         INSERT INTO error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, f_error, motivo)
         VALUES ('apertura de funcion', _id_sala, _f_inicio, _id_pelicula, NULL, NOW(), 'no se permite abrir una nueva función con retroactividad');
         RETURN -1;
     END IF;
 
-    -- Obtener datos de sala y película
+    -- Obtener datos de sala 
     SELECT formato, capacidad_total INTO _formato_sala, _capacidad
     FROM sala_cine WHERE id_sala = _id_sala;
 
+	-- Obtener datos de pelicula 
     SELECT formato, duracion INTO _formato_pelicula, _duracion
     FROM pelicula WHERE id_pelicula = _id_pelicula;
 
@@ -52,21 +53,21 @@ BEGIN
     _fecha_fin := _fechahora_fin::DATE;
     _hora_fin := _fechahora_fin::TIME;
 
-    -- Validar solapamientos
+    -- Varificar si la fecha y hora se pisa con otra funcion
     SELECT EXISTS (
         SELECT 1
         FROM funcion
         WHERE id_sala = _id_sala
         AND (_fechahora_inicio_local, _fechahora_fin) OVERLAPS ((fecha_inicio + hora_inicio)::timestamp, (fecha_fin + hora_fin)::timestamp)
-    ) INTO solapa;
+    ) INTO estaSolapado;
 
-    IF solapa THEN
+    IF estaSolapado THEN
         INSERT INTO error (operacion, id_sala, f_inicio_funcion, id_pelicula, id_funcion, f_error, motivo)
         VALUES ('apertura de funcion', _id_sala, _f_inicio, _id_pelicula, NULL, NOW(), 'no se permite solapar funciones en una sala');
         RETURN -1;
     END IF;
 
-    -- Si estatodo bien se inserta
+    -- Si esta todo bien se inserta en la tabla funcion, osea una nueva funcion
     INSERT INTO funcion(id_sala, fecha_inicio, hora_inicio, fecha_fin, hora_fin, id_pelicula, butacas_disponibles)
     VALUES (
         _id_sala,

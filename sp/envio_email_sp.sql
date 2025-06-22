@@ -1,4 +1,5 @@
 CREATE OR REPLACE FUNCTION generar_email_butaca()
+-- no recibo parametros
 RETURNS trigger AS $$
 DECLARE
   asunto TEXT;
@@ -10,6 +11,8 @@ DECLARE
   formato_pelicula TEXT;
   fecha_hora TIMESTAMP;
 BEGIN
+--En un trigger de tipo AFTER INSERT o AFTER UPDATE, PostgreSQL proporciona una variable especial llamada NEW, 
+--que representa la nueva fila que se está insertando o que resultará del UPDATE
   IF NEW.estado NOT IN ('reservada', 'comprada') THEN
     RETURN NEW;
   END IF;
@@ -38,14 +41,14 @@ BEGIN
     asunto := 'Jardines de Noviembre - compra de butaca';
   END IF;
 
-  cuerpo := 'Hola ' || nombre_cliente || ', tu ' || NEW.estado ||
+  cuerpo := 'Estimado/a ' || nombre_cliente || ', su ' || NEW.estado ||
             ' fue confirmada para la película "' || titulo_pelicula || '" (' || formato_pelicula ||
             ') en la sala ' || nombre_sala || ' el día ' || to_char(fecha_hora, 'DD/MM/YYYY HH24:MI') ||
-            ', fila ' || NEW.nro_fila || ', butaca ' || NEW.nro_butaca || '.';
+            ', fila ' || NEW.nro_fila || ', butaca nro' || NEW.nro_butaca || '.';
 
   INSERT INTO envio_email(f_generacion, email_cliente, asunto, cuerpo, estado)
   VALUES (CURRENT_TIMESTAMP, email_cliente, asunto, cuerpo, 'pendiente');
-
+  --pendiente por default
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
