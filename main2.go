@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	bolt "go.etcd.io/bbolt"
 	//"encoding/json"
@@ -9,6 +10,7 @@ import (
 	"log"
 	"os"
 	"time"
+	"path/filepath"
 )
 
 var opciones = []string{
@@ -236,24 +238,54 @@ func ejecutarScriptDesdeArchivo(db *sql.DB, path string) {
     fmt.Printf("✓ Ejecutado: %s\n", path)
 }
 
+type PruebaConfig struct {
+	Archivo string `json:"archivo"`
+	Tipo string `json:"tipo"`
+}
+
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("→ Ejecutando pruebas...")
 	// devuelven un numero
-	ejecutarPrueba(db, "sql-pruebas/nueva_funcion1.sql","int")
-	ejecutarPrueba(db, "sql-pruebas/nueva_funcion2.sql","int")
-	ejecutarPrueba(db, "sql-pruebas/nueva_funcion3.sql","int")
+	//ejecutarPrueba(db, "sql-pruebas/nueva_funcion1.sql","int")
+	//ejecutarPrueba(db, "sql-pruebas/nueva_funcion2.sql","int")
+	//ejecutarPrueba(db, "sql-pruebas/nueva_funcion3.sql","int")
 	//devuelven un boolean
-	ejecutarPrueba(db, "sql-pruebas/reservar_butaca1.sql","bool")
-	ejecutarPrueba(db, "sql-pruebas/reservar_butaca2.sql","bool")
-	ejecutarPrueba(db, "sql-pruebas/reservar_butaca3.sql","bool")
-	ejecutarPrueba(db, "sql-pruebas/comprar_butaca1.sql","bool")
-	ejecutarPrueba(db, "sql-pruebas/comprar_butaca2.sql","bool")
-	ejecutarPrueba(db, "sql-pruebas/comprar_butaca3.sql","bool")
-	ejecutarPrueba(db, "sql-pruebas/comprar_butaca4.sql","bool")
-	ejecutarPrueba(db, "sql-pruebas/comprar_butaca5.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/reservar_butaca1.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/reservar_butaca2.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/reservar_butaca3.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca1.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca2.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca3.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca4.sql","bool")
+	//ejecutarPrueba(db, "sql-pruebas/comprar_butaca5.sql","bool")
+	
+	configs, err := leerConfig("sql-pruebas/pruebas.json")
+	if err != nil {
+		log.Fatalf("No se pudo leer el archivo de configuración: %v", err)
+	}
+	
+	for _, config := range configs {
+		path := filepath.Join("sql-pruebas", config.Archivo)
+		ejecutarPrueba(db, path, config.Tipo)
+	}
 	
 	fmt.Println("✓ Pruebas ejecutadas")
 }
+
+func leerConfig(path string) ([]PruebaConfig, error) {
+	file, err := os.ReadFile(path) 
+	if err != nil {
+		return nil, err
+	}
+	
+	var configs []PruebaConfig
+	err = json.Unmarshal(file, &configs)
+	if err != nil {
+		return nil, err
+	}
+	
+	return configs, nil
+} 
 
 func ejecutarPrueba(db *sql.DB, path string, tipo string) {
 	query, err := leerScript(path)

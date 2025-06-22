@@ -1,0 +1,47 @@
+[
+	{
+		"archivo": "nueva_funcion1.sql",
+		"tipo": "int"
+	},
+	{
+		"archivo": "nueva_funcion2.sql",
+        "tipo": "int"
+	},
+	{
+		"archivo": "nueva_funcion3.sql",
+        "tipo": "int"
+	},
+	{
+		"archivo": "reservar_butaca1.sql",
+		"tipo": "bool"
+	},
+	{
+		"archivo": "reservar_butaca2.sql",
+        "tipo": "bool"
+	},
+	{
+		"archivo": "reservar_butaca3.sql",
+        "tipo": "bool"
+	},
+	{
+		"archivo": "comprar_butaca1.sql",
+        "tipo": "bool"
+	},
+	{
+		"archivo": "comprar_butaca2.sql",
+        "tipo": "bool"
+	},
+	{
+		"archivo": "comprar_butaca3.sql",
+        "tipo": "bool"
+	},
+	{
+		"archivo": "comprar_butaca4.sql",
+        "tipo": "bool"
+	},
+	{
+		"archivo": "comprar_butaca5.sql",
+        "tipo": "bool"
+	}
+]
+
