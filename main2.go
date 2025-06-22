@@ -128,7 +128,7 @@ func limpiarPantalla() {
 }
 
 func crearBase(db *sql.DB) {
-	script, err := leerScript("sql/crear_base.sql")
+	script, err := leerScript("sql-menu/crear_base.sql")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -139,7 +139,7 @@ func crearBase(db *sql.DB) {
 }
 
 func borrarBase(db *sql.DB) {
-	script, err := leerScript("sql/borrar_base.sql")
+	script, err := leerScript("sql-menu/borrar_base.sql")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -151,7 +151,7 @@ func borrarBase(db *sql.DB) {
 }
 
 func crearTablas(db *sql.DB) {
-	script, err := leerScript("sql/crear_tablas.sql")
+	script, err := leerScript("sql-menu/crear_tablas.sql")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -163,7 +163,7 @@ func crearTablas(db *sql.DB) {
 }
 
 func agregarPKsYFKs(db *sql.DB) {
-	script, err := leerScript("sql/crear_claves.sql")
+	script, err := leerScript("sql-menu/crear_claves.sql")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func agregarPKsYFKs(db *sql.DB) {
 }
 
 func eliminarPKsYFKs(db *sql.DB) {
-	script, err := leerScript("sql/borrar_claves.sql")
+	script, err := leerScript("sql-menu/borrar_claves.sql")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func eliminarPKsYFKs(db *sql.DB) {
 }
 
 func cargarDatos(db *sql.DB) {
-	script, err := leerScript("sql/cargar_datos.sql")
+	script, err := leerScript("sql-menu/cargar_datos.sql")
     if err != nil {
         log.Fatal(err)
     }
@@ -239,18 +239,18 @@ func ejecutarScriptDesdeArchivo(db *sql.DB, path string) {
 func iniciarPruebas(db *sql.DB) {
 	fmt.Println("→ Ejecutando pruebas...")
 	// devuelven un numero
-	ejecutarPrueba(db, "sql/nueva_funcion1.sql","int")
-	ejecutarPrueba(db, "sql/nueva_funcion2.sql","int")
-	ejecutarPrueba(db, "sql/nueva_funcion3.sql","int")
+	ejecutarPrueba(db, "sql-pruebas/nueva_funcion1.sql","int")
+	ejecutarPrueba(db, "sql-pruebas/nueva_funcion2.sql","int")
+	ejecutarPrueba(db, "sql-pruebas/nueva_funcion3.sql","int")
 	//devuelven un boolean
-	ejecutarPrueba(db, "sql/reservar_butaca1.sql","bool")
-	ejecutarPrueba(db, "sql/reservar_butaca2.sql","bool")
-	ejecutarPrueba(db, "sql/reservar_butaca3.sql","bool")
-	ejecutarPrueba(db, "sql/comprar_butaca1.sql","bool")
-	ejecutarPrueba(db, "sql/comprar_butaca2.sql","bool")
-	ejecutarPrueba(db, "sql/comprar_butaca3.sql","bool")
-	ejecutarPrueba(db, "sql/comprar_butaca4.sql","bool")
-	ejecutarPrueba(db, "sql/comprar_butaca5.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/reservar_butaca1.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/reservar_butaca2.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/reservar_butaca3.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/comprar_butaca1.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/comprar_butaca2.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/comprar_butaca3.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/comprar_butaca4.sql","bool")
+	ejecutarPrueba(db, "sql-pruebas/comprar_butaca5.sql","bool")
 	
 	fmt.Println("✓ Pruebas ejecutadas")
 }
