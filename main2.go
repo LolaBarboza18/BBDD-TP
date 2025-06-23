@@ -161,7 +161,7 @@ func crearTablas(db *sql.DB) {
 }
 
 func agregarPKsYFKs(db *sql.DB) {
-	script, err := leerScript("sql-menu/crear_claves.sql")
+	script, err := leerScript("sql-menu/crear_claves.sql") //pk
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -169,11 +169,23 @@ func agregarPKsYFKs(db *sql.DB) {
 	if err != nil {
 		log.Fatal(err)
 	}
+	
+	time.Sleep(1 * time.Second)
+	
+	script2, err := leerScript("sql-menu/crear_fk_claves.sql")
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script2)
+	if err != nil {
+		log.Fatal(err)
+	}
+	
 	fmt.Println("✓ PKs y FKs agregadas")
 }
 
 func eliminarPKsYFKs(db *sql.DB) {
-	script, err := leerScript("sql-menu/borrar_claves.sql")
+	script, err := leerScript("sql-menu/borrar_fk_claves.sql")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -181,6 +193,18 @@ func eliminarPKsYFKs(db *sql.DB) {
 	if err != nil {
 		log.Fatal(err)
 	}
+	
+	time.Sleep(1 * time.Second)
+	
+	script2, err := leerScript("sql-menu/borrar_claves.sql") //pk
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = ejecutarScript(db, script2)
+	if err != nil {
+		log.Fatal(err)
+	}
+	
 	fmt.Println("✓ PKs y FKs eliminadas")
 }
 

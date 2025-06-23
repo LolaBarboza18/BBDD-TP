@@ -20,10 +20,12 @@ BEGIN
 	end if;
 	
 	-- cargo variables id_sala, butacas_disponibles	 
-	select id_sala, butacas_disponibles into v_id_sala, v_butacas_disponibles from funcion where id_funcion = _id_funcion;	
+	select id_sala, butacas_disponibles into v_id_sala, v_butacas_disponibles 
+	from funcion where id_funcion = _id_funcion;	
 	
 	-- cargo variables nro_filas, nro_butacas_por_fila	  
-    select nro_filas, nro_butacas_por_fila into v_nro_filas, v_nro_butacas_por_fila from sala_cine where id_sala = v_id_sala;
+    select nro_filas, nro_butacas_por_fila into v_nro_filas, v_nro_butacas_por_fila 
+    from sala_cine where id_sala = v_id_sala;
 
     -- Valida que el cliente exista   
     select exists (select 1 from cliente where id_cliente = _id_cliente) into existe_cliente;
